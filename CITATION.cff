@@ -11,8 +11,16 @@ authors:
     email: "kpclee22@gmail.com"
     orcid: "https://orcid.org/0009-0003-8085-8815"
 license: MIT
+doi: "10.5281/zenodo.25052677"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25052677"
+    description: "Zenodo archival Version DOI (v1.0.0)"
+  - type: doi
+    value: "10.5281/zenodo.25052676"
+    description: "Zenodo Concept DOI (always resolves to latest version)"
 repository-code: "https://github.com/kpcpark/putinar-degree-bounds"
-url: "https://github.com/kpcpark/putinar-degree-bounds"
+url: "https://doi.org/10.5281/zenodo.25052676"
 keywords:
   - Putinar Positivstellensatz
   - sum of squares

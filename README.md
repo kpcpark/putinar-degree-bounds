@@ -5,6 +5,7 @@
 [![Kernel: 0 sorry | standard axioms](https://img.shields.io/badge/Kernel-0%20sorry%20%7C%20standard%20axioms-brightgreen)](scripts/check_axioms.lean)
 [![Human Audit: Statement.lean (509 lines)](https://img.shields.io/badge/Human%20Audit-Statement.lean%20(509%20lines)-blueviolet)](PutinarDegree/Statement.lean)
 [![Verify CI](https://github.com/kpcpark/putinar-degree-bounds/actions/workflows/verify.yml/badge.svg)](https://github.com/kpcpark/putinar-degree-bounds/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25052676.svg)](https://doi.org/10.5281/zenodo.25052676)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Formally verified in **Lean 4.36.0 + Mathlib4** (`11,070` lines across `12` strictly acyclic declaration modules plus `23`-line zero-declaration thin root barrel `PutinarDegree.lean` = `11,093` total lines in independent namespace `PutinarDegree`; `287` source theorems / `300` non-internal kernel theorems / `1,132` total kernel declarations; `0` `sorry` placeholders, `0` custom axioms, `0` `native_decide`, `0` `maxHeartbeats` overrides, `0` non-module-system warnings; fail-closed `scripts/check_axioms.lean` with Tier 0 `.olean` isolation on `PutinarDegree.Statement`, Tier 1a/1b computability audit on `19` exported computable definitions under standard three axioms, Tier 2 audit on `69` principal theorems across all `11` proof modules strictly inside `[propext, Classical.choice, Quot.sound]`, Tier 3 compiler-override & `unsafe` source guard across all `13` exported `.lean` files, machine-checked `scripts/specification_checks.lean`, and required sequential `lake env leanchecker -v` `.olean` replay) paired with a **proof-free human-auditable specification [`PutinarDegree/Statement.lean`](PutinarDegree/Statement.lean) (`509` lines, 5 explicit Mathlib-only imports; mapped 1:1 to `arXiv:2612.07255v1` in [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md))**, a **pure Python 3.10+ standard-library** exact verification suite (`verify/verify_putinar_degree.py` & `verify/test_verify.py`, `max_abs_error = 0`), a self-contained full-proof manuscript (`paper/Main.tex`), and structured project metadata (`formalization.yaml`).
@@ -13,6 +14,8 @@ Formally verified in **Lean 4.36.0 + Mathlib4** (`11,070` lines across `12` stri
 > Yoon-Jong Lee (2026)
 > Resolving core open conjectures and moment-SOS benchmarks of Lorenzo Baldi and Michal Kočvara, *Conjectures in Real Algebra and Polynomial Optimization through High Precision Semidefinite Programming*, [`arXiv:2612.07255v1`](https://arxiv.org/abs/2612.07255) (`[math.OC]`, cross `math.AG`, `math.NA`, 4 Dec 2026, `DOI: 10.48550/arXiv.2612.07255`).
 
+- **Zenodo Archive (Concept DOI, all versions):** [`10.5281/zenodo.25052676`](https://doi.org/10.5281/zenodo.25052676)
+- **Zenodo Version DOI (`v1.0.0`):** [`10.5281/zenodo.25052677`](https://doi.org/10.5281/zenodo.25052677)
 - **Repository:** [`kpcpark/putinar-degree-bounds`](https://github.com/kpcpark/putinar-degree-bounds)
 - **Manuscript:** [`paper/Main.pdf`](paper/Main.pdf) ([`paper/Main.tex`](paper/Main.tex))
 - **Proof-free specification & audit map:** [`PutinarDegree/Statement.lean`](PutinarDegree/Statement.lean) · [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md)
