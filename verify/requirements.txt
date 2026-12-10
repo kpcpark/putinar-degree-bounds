@@ -1,0 +1,4 @@
+# Zero external runtime dependencies: verify_putinar_degree.py uses the Python 3.10+ standard library only
+# (exact fractions.Fraction, Q(sqrt(2)), Sturm root counting, and exact LDL^T arithmetic; max_abs_error == 0).
+# Optional test runner for verify/test_verify.py:
+pytest>=7.0

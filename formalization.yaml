@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "putinar-degree-bounds"
+  description: "Lean 4.36.0 + Mathlib4 formalization resolving core open conjectures and moment-SOS benchmarks of Lorenzo Baldi and Michal Kočvara (arXiv:2612.07255v1): exact all-omega >= 2 closed form f_sos = f_mom = -1/((2*omega - 3)*(2*omega - 1)) for singular cusp problems (P1) and (P2) (Eq. (7)); complete two-sided zero-logarithm Theta(eps^{-1/2}) = Theta(kappa_BHC^{1/4}) degree resolution and exact first-principles kappa_BHC on LICQ-degenerating Problem 14 (optimality of a = 1/4 in Conjecture 3); zero-logarithm O(eps^{-1}) = O(kappa_BHC^{1/4}) bounds, exact kappa_BHC, and rigorous unboundedness across all six Motzkin/Robinson SOSC families (P10a-c, P11a-c) plus zero-logarithm O(eps^{-1/2}) = O(kappa_BHC^{1/2}) on SC Problem 13; quantitative lower bound Omega(kappa_BHC^{1/6}) and kappa_BHC = eps^{-3} on Netzer Problem 12; and all-k >= 2 structural lift (P5 -> P6), exact Q(sqrt(2)) base-order certifications for (P5) omega = 2 (Eq. (9)) and (P6) omega = 3 (Eq. (10)), and exact rational strict separation on (P6) at even omega = 4 confirming Baldi and Kočvara's empirical omega >= 8 caveat."
+  authors: ["Yoon-Jong Lee"]
+  responsible_maintainers: ["Yoon-Jong Lee"]
+  license: "MIT"
+sources:
+  - title: "Quantitative Degree Bounds and Exact Moment-SOS Relaxations in Putinar's Positivstellensatz"
+    authors: ["Yoon-Jong Lee"]
+    type: "original-proof"
+    relationship: "formalizes"
+    note: "Primary formalization and companion self-contained manuscript (paper/Main.tex); archival Zenodo release v1.0.0 prepared for publication at https://github.com/kpcpark/putinar-degree-bounds. All headline theorem specifications are isolated in proof-free PutinarDegree/Statement.lean (509 lines, 5 explicit Mathlib-only imports) and proved verbatim in PutinarDegree/Master.lean."
+    license: "MIT"
+  - title: "Conjectures in Real Algebra and Polynomial Optimization through High Precision Semidefinite Programming"
+    authors: ["Lorenzo Baldi", "Michal Kočvara"]
+    id: "arXiv:2612.07255v1"
+    type: "preprint"
+    location: "Sections 2-5 (Definition 1, Conjecture 3, Problems 1-2 Eq. (7), Problems 5-6 Eqs. (9)-(10), Problems 10-14, Tables 12-13)"
+    relationship: "other"
+    note: "Formalizes the truncated quadratic module Q_d(g), moment-SOS hierarchy f_sos/f_mom, and first-principles boundary Hessian conditioning kappa_BHC of arXiv:2612.07255v1 and establishes new analytical proofs resolving Problems 1-2 for all omega >= 2, Conjecture 3 two-sided for Problem 14, zero-logarithm upper bounds and unboundedness for Problems 10-11 and 13, quantitative lower bound for Problem 12, and structural lift, Q(sqrt(2)) base orders, and even omega = 4 strict separation for Problems 5-6."
+    author_endorsement: "not-contacted"
+classification:
+  arxiv: ["math.OC", "math.AG", "math.AC", "cs.SC"]
+  msc2020: ["90C22", "90C23", "14P10", "13J30", "65K05"]
+status:
+  scope: "Complete proof of all five headline specifications and bundled master specification in PutinarDegree/Statement.lean (pinned Lean 4.36.0 + Mathlib4 v4.36.0 rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842, 12 acyclic declaration modules + thin root barrel, 0 sorry, 0 custom axioms, verified by scripts/check_axioms.lean, scripts/specification_checks.lean, and sequential lake env leanchecker -v)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "PutinarDegree.mainTheorem1"
+      file: "PutinarDegree/Master.lean"
+      specification: "PutinarDegree.MainTheorem1Spec (PutinarDegree/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "PutinarDegree.mainTheorem2"
+      file: "PutinarDegree/Master.lean"
+      specification: "PutinarDegree.MainTheorem2Spec (PutinarDegree/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "PutinarDegree.mainTheorem3"
+      file: "PutinarDegree/Master.lean"
+      specification: "PutinarDegree.MainTheorem3Spec (PutinarDegree/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "PutinarDegree.mainTheorem4"
+      file: "PutinarDegree/Master.lean"
+      specification: "PutinarDegree.MainTheorem4Spec (PutinarDegree/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "PutinarDegree.nonVacuity"
+      file: "PutinarDegree/Master.lean"
+      specification: "PutinarDegree.NonVacuitySpec (PutinarDegree/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "PutinarDegree.putinarDegree_headline"
+      file: "PutinarDegree/Master.lean"
+      specification: "PutinarDegree.PutinarDegreeHeadlineSpec (PutinarDegree/Statement.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      framework: "Google Antigravity"
+      tool_setup: "Human-directed proof exploration, Lean 4.36.0 formalization, pure-stdlib exact Python verification, and manuscript drafting under human soundness and specification control."
+  notes: "The human author directed problem selection, soundness constraints, line-by-line auditing of PutinarDegree/Statement.lean against the rendered PDF of arXiv:2612.07255v1, prior-art attribution (separating Henrion 2026 P3, Marshall 2006, Blomenhofer et al. arXiv:2610.24638, and Henrion-Le Franc-Magron 2025), and explicit preservation of open boundaries."
+fidelity:
+  divergences: "PutinarDegree/Statement.lean matches arXiv:2612.07255v1 pp. 4-10, 12-13, 17-24 verbatim (bivariate MvPolynomial (Fin 2) R, formal pderiv gradients/Hessians, variational sigma_min and Rayleigh-Ritz lambda_min, EReal empty infima = +infinity, max_emptyset = 0). Transparent scope boundaries documented in REVIEW_GUIDE.md: (1) Stengle Problem 3 (Eq. (8)) is excluded as already proved by Henrion (2026, arXiv:2512.19141); (2) Problem 6 even order omega = 4 strict separation fMom <= -210177/142281685 < p6Eq10EvenVal 4 confirms Baldi and Kočvara's empirical omega >= 8 caveat on p. 13 rather than disproving Eq. (10); (3) preliminary exploratory Clarabel/mpmath/numpy/scipy/sympy diagnostics were used only for hypothesis discovery and are not shipped as proof evidence; (4) four open boundaries (Conjecture 1 general n, matching lower bounds for P10/P11/P13 and P12 Theta(eps^{-1}), all-omega Eq. (9)/(10) and general Conj. 2 lower bound, and Problem 9 Eq. (11) r_inf) are explicitly preserved."
+review:
+  status: "self-assessed"
+  reviewers: ["Yoon-Jong Lee"]
+  notes: "Self-assessed human specification review against arXiv:2612.07255v1 (REVIEW_GUIDE.md), automated fail-closed Tier 0/1a/1b/2/3 axiom and isolation checks (scripts/check_axioms.lean), machine-checked specification sanity checks (scripts/specification_checks.lean), sequential lake env leanchecker -v replay across all 12 declaration modules, and pure-stdlib exact Fraction/Q(sqrt(2)) verification (verify/test_verify.py). Not externally peer-reviewed."
+alignment:
+  namespace: "PutinarDegree"
+  statement_file: "PutinarDegree/Statement.lean"
+  master_file: "PutinarDegree/Master.lean"
+  statements:
+    - source: "Baldi-Kočvara arXiv:2612.07255v1 Problems 1 & 2, Eq. (7) (all omega >= 2 exact value)"
+      lean: "PutinarDegree.MainTheorem1Spec / PutinarDegree.mainTheorem1"
+      module: "PutinarDegree/Master.lean"
+      status: "proved"
+    - source: "Baldi-Kočvara arXiv:2612.07255v1 Problem 14, Conjecture 3 LICQ two-sided Theta(kappa_BHC^{1/4})"
+      lean: "PutinarDegree.MainTheorem2Spec / PutinarDegree.mainTheorem2"
+      module: "PutinarDegree/Master.lean"
+      status: "proved"
+    - source: "Baldi-Kočvara arXiv:2612.07255v1 Problems 10a-c, 11a-c (SOSC 6 families + unboundedness) and Problem 13 (SC zero-log)"
+      lean: "PutinarDegree.MainTheorem3Spec / PutinarDegree.mainTheorem3"
+      module: "PutinarDegree/Master.lean"
+      status: "proved"
+    - source: "Baldi-Kočvara arXiv:2612.07255v1 Problem 12 (Netzer lower bound) and Problems 5-6 (lift, Q(sqrt(2)) base orders, even omega = 4 separation)"
+      lean: "PutinarDegree.MainTheorem4Spec / PutinarDegree.mainTheorem4"
+      module: "PutinarDegree/Master.lean"
+      status: "proved"
+    - source: "Non-vacuity witnesses NV1-NV5 (universal -1 notin Q_d and concrete evaluations)"
+      lean: "PutinarDegree.NonVacuitySpec / PutinarDegree.nonVacuity"
+      module: "PutinarDegree/Master.lean"
+      status: "proved"
+    - source: "Master conjunction of all five verified specifications"
+      lean: "PutinarDegree.PutinarDegreeHeadlineSpec / PutinarDegree.putinarDegree_headline"
+      module: "PutinarDegree/Master.lean"
+      status: "proved"

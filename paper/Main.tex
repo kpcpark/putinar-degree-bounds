@@ -1,0 +1,1108 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\emergencystretch=2.2em
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Quantitative Degree Bounds and Exact Moment-SOS Relaxations in Putinar's Positivstellensatz},
+  pdfauthor={Yoon-Jong Lee}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Qcal}{\mathcal{Q}}
+\newcommand{\Scal}{\mathcal{S}}
+\newcommand{\Jcal}{\mathcal{J}}
+\newcommand{\Lcal}{\mathcal{L}}
+\newcommand{\sosdeg}{\operatorname{sosdeg}}
+\newcommand{\fsos}[1][]{f_{\mathrm{sos}#1}}
+\newcommand{\fmom}[1][]{f_{\mathrm{mom}#1}}
+\newcommand{\kBHC}{\kappa_{\mathrm{BHC}}}
+\newcommand{\bBHC}{\beta_{\mathrm{BHC}}}
+\newcommand{\bLICQ}{\beta_{\mathrm{LICQ}}}
+\newcommand{\bSC}{\beta_{\mathrm{SC}}}
+\newcommand{\bSOSC}{\beta_{\mathrm{SOSC}}}
+\newcommand{\bslack}{\beta_{\mathrm{slack}}}
+\newcommand{\id}[1]{\textup{\texttt{#1}}}
+
+\title{Quantitative Degree Bounds and Exact Moment--SOS Relaxations\\
+in Putinar's Positivstellensatz}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}; ORCID: \url{https://orcid.org/0009-0003-8085-8815}. Standalone Lean~4.36.0 + Mathlib4 formalization, proof-free specification \texttt{PutinarDegree/Statement.lean} (509 lines), line-by-line review guide \texttt{REVIEW\_GUIDE.md}, structured metadata \texttt{formalization.yaml}, and pure-stdlib exact Python verification suite at \url{https://github.com/kpcpark/putinar-degree-bounds}.} \\
+  \small Independent Researcher
+}
+
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve core open conjectures and exact moment--sum-of-squares (moment--SOS) benchmark problems in real algebraic geometry and polynomial optimization posed by Lorenzo Baldi and Michal Ko\v{c}vara (\texttt{arXiv:2612.07255v1}, 2026) on Putinar's Positivstellensatz for nonnegative polynomials with boundary zeros. First, for the singular cusp problems $(P_1)$ and $(P_2)$, we prove zero duality gap and the exact closed form $f_{\mathrm{sos},\omega} = f_{\mathrm{mom},\omega} = -1/((2\omega-3)(2\omega-1))$ for every relaxation order $\omega \ge 2$, combining a complex trigonometric primal SOS family with a strictly positive Lagrange-orthogonal dual measure supported on the $\omega$ real roots of $(1-x)P_\omega(x)$. Second, for the LICQ-degenerating family $(P_{14})$, we give a complete two-sided, zero-logarithm resolution of Conjecture~3: for all $\varepsilon \in (0, 1/2]$, explicit Chebyshev-squared certificates yield $\operatorname{sosdeg} \le 4\lceil 2/\sqrt{\varepsilon}\rceil \le 8/\sqrt{\varepsilon}+4$, a parity-invariant truncation bound and Chebyshev extremal growth yield $\operatorname{sosdeg} \ge 1/(3\sqrt{\varepsilon})+4$, and exact first-principles boundary Hessian conditioning $\kappa_{\mathrm{BHC}} \in [\frac{\sqrt{2}}{3}\varepsilon^{-2}, \frac{2}{3}\varepsilon^{-2}]$ establishes $\operatorname{sosdeg} = \Theta(\kappa_{\mathrm{BHC}}^{1/4})$ (optimality of $a = 1/4$). Third, across all six SOSC Motzkin and Robinson families $(P_{10\mathrm{a}\text{--}\mathrm{c}}, P_{11\mathrm{a}\text{--}\mathrm{c}})$, we prove $O(\varepsilon^{-1}) = O(\kappa_{\mathrm{BHC}}^{1/4})$ upper bounds, exact $\kappa_{\mathrm{BHC}}$, and Gram-compactness unboundedness; for the strict-complementarity problem $(P_{13})$, we establish a zero-logarithm $O(\varepsilon^{-1/2}) = O(\kappa_{\mathrm{BHC}}^{1/2})$ upper bound on all $\varepsilon \in (0, 1]$. Fourth, we prove $\kappa_{\mathrm{BHC}} = \varepsilon^{-3}$ and the lower bound $\Omega(\kappa_{\mathrm{BHC}}^{1/6})$ on Netzer's $(P_{12})$, an all-$k \ge 2$ structural lift $(P_5) \to (P_6)$, exact $\mathbb{Q}(\sqrt{2})$ base-order certifications for $(P_5)$ ($\omega = 2$) and $(P_6)$ ($\omega = 3$), and an exact rational strictly positive-definite dual proving strict separation on $(P_6)$ at even $\omega = 4$ (confirming the empirical $\omega \ge 8$ caveat). All theorems are formally verified in Lean~4.36.0 + Mathlib4 (12 acyclic modules, 11,070 lines, 300 kernel theorems, zero \texttt{sorry}, standard axioms only).
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Certifying nonnegativity of a real multivariate polynomial $f \in \R[x_1, \dots, x_n]$ over a basic closed semialgebraic set $\Scal(\mathbf{g}) = \{z \in \R^n : g_1(z) \ge 0, \dots, g_m(z) \ge 0\}$ lies at the core of real algebraic geometry and polynomial optimization. When the quadratic module $\Qcal(\mathbf{g}) = \{\sigma_0 + \sum_{i=1}^m \sigma_i g_i : \sigma_i \in \Sigma^2\}$ is Archimedean, Putinar's Positivstellensatz~\cite{putinar1993} guarantees that every \emph{strictly positive} polynomial ($f > 0$ on $\Scal(\mathbf{g})$) belongs to the degree-$d$ truncated quadratic module $\Qcal_d(\mathbf{g})$ for sufficiently large $d$, underpinning Lasserre's moment--SOS hierarchy~\cite{lasserre2001} and Parrilo's semidefinite programming (SDP) relaxations~\cite{parrilo2003}. Over the past two decades, quantitative degree bounds for strictly positive polynomials have progressed from exponential estimates~\cite{nie2007} to polynomial bounds in the positivity margin $f_{\min} = \min_{\Scal(\mathbf{g})} f > 0$~\cite{baldi2023,baldi2024} and, very recently, to optimal worst-case and constraint-qualified rates~\cite{blomenhofer2026}.
+
+In polynomial optimization, however, the shifted objective $f - f_{\min}$ is \emph{not} strictly positive: it vanishes at every global minimizer $z \in Z \coloneqq \{z \in \Scal(\mathbf{g}) : f(z) = 0\}$. Here every strictly-positive degree bound diverges to $+\infty$. Marshall~\cite{marshall2006} proved that under the Archimedean hypothesis, if $f$ satisfies the \emph{Boundary Hessian Conditions} (BHC)---Linear Independence Constraint Qualification (LICQ), Strict Complementarity (SC), and Second-Order Sufficiency (SOSC)---at every zero $z \in Z$, then $f$ still admits a finite-degree Putinar representation $f \in \Qcal_d(\mathbf{g})$, and Nie~\cite{nie2014} established generic finite convergence of Lasserre's hierarchy via this mechanism. Yet Marshall's theorem is purely qualitative: it provides no quantitative bound on $\sosdeg_{\mathbf{g}}(f) \coloneqq \min\{d \in \N : f \in \Qcal_d(\mathbf{g})\}$ in terms of how well-conditioned the BHC parameters are, nor does it predict exact convergence rates when BHC fails at singular minimizers.
+
+To probe both regimes systematically, Baldi and Ko\v{c}vara~\cite{baldi2026} recently introduced a first-principles BHC condition number $\kBHC(f; \mathbf{g}) = \bBHC(f; \mathbf{g})^{-1}$ and conducted high-precision SDP experiments (via multiple-precision solvers such as SDPA-GMP~\cite{nakata2010}) across fourteen bivariate benchmark problems $(P_1)$--$(P_{14})$. Their numerical evidence led to exact rational and algebraic closed-form conjectures for singular and transverse-intersection relaxations (Eqs.~(7), (9), (10), (11) of~\cite{baldi2026}) together with a quantitative scaling law (Conjecture~3 of~\cite{baldi2026}) predicting $\sosdeg_{\mathbf{g}}(f^{(\varepsilon)}) = O(\kBHC^a)$ along BHC-degenerating families, with conjectured exponents $a = 1/4$ for LICQ $(P_{14})$ and SOSC Motzkin/Robinson $(P_{10\mathrm{a}\text{--}\mathrm{c}}, P_{11\mathrm{a}\text{--}\mathrm{c}})$, $a = 1/3$ for Netzer's $(P_{12})$, and $a = 1/2$ for SC $(P_{13})$.
+
+\subsection{Summary of main results}\label{subsec:summary}
+
+Building directly on the definitions and benchmark formulations of~\cite{baldi2026} (and explicitly excluding Stengle's univariate problem $(P_3)$, Eq.~(8), which was already solved analytically by Henrion~\cite{henrion2026}), we establish four main theorems together with universal non-vacuity certifications, all formally verified in Lean~4.36.0 + Mathlib4:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Exact all-$\omega$ closed form for singular cusp minimizers $(P_1)$ and $(P_2)$ (Theorem~\ref{thm:main1}, Section~\ref{sec:main1}).}
+  For $(P_1)$ ($\min x$ subject to $x^3 - y^2 \ge 0$, $1 - x^2 - y^2 \ge 0$) and $(P_2)$ ($\min x$ subject to $x^3 - y^2 \ge 0$, $1 - x \ge 0$), every relaxation order $\omega \ge 2$ exhibits zero duality gap and satisfies~\cite[Eq.~(7)]{baldi2026}:
+  \[
+    \fsos[,\omega]^{(P_1)} = \fmom[,\omega]^{(P_1)} = \fsos[,\omega]^{(P_2)} = \fmom[,\omega]^{(P_2)}
+    = -\frac{1}{(2\omega - 3)(2\omega - 1)}.
+  \]
+
+  \item \textbf{Complete two-sided resolution of Conjecture~3 for LICQ degeneration $(P_{14})$ (Theorem~\ref{thm:main2}, Section~\ref{sec:main2}).}
+  For Problem~14 ($f = -x$, $g_1^{(\varepsilon)} = -x^3 - y - 3\varepsilon^2 x$, $g_2 = y$, $g_3 = 1 - x^2 - y^2$) and every $\varepsilon \in (0, 1/2]$, setting $m \coloneqq \lceil 2/\sqrt{\varepsilon}\rceil$, we prove explicit non-asymptotic upper and lower bounds without logarithmic factors:
+  \[
+    \frac{1}{3\sqrt{\varepsilon}} + 4 \;\le\; \sosdeg_{\mathbf{g}_{14}^{(\varepsilon)}}(-x) \;\le\; 4m \;\le\; \frac{8}{\sqrt{\varepsilon}} + 4,
+  \]
+  together with exact first-principles conditioning
+  \[
+    \kBHC(f_{14}; \mathbf{g}_{14}^{(\varepsilon)})
+    = \sqrt{\frac{2 + 9\varepsilon^4 + \sqrt{4 + 81\varepsilon^8}}{18\varepsilon^4}}
+    \;\in\; \left[\frac{\sqrt{2}}{3}\varepsilon^{-2},\; \frac{2}{3}\varepsilon^{-2}\right],
+  \]
+  yielding $\frac{1}{3}\kBHC^{1/4} + 4 \le \sosdeg \le 10\kBHC^{1/4} + 4$, i.e., $\sosdeg = \Theta(\kBHC^{1/4})$. This proves that the conjectured exponent $a = 1/4$ in Conjecture~3 of~\cite{baldi2026} is exact for $(P_{14})$.
+
+  \item \textbf{Zero-logarithm effective bounds and unboundedness across all six SOSC families $(P_{10\mathrm{a}\text{--}\mathrm{c}}, P_{11\mathrm{a}\text{--}\mathrm{c}})$ and SC $(P_{13})$ (Theorem~\ref{thm:main3}, Section~\ref{sec:main3}).}
+  \emph{(3A)} For every $\varepsilon \in (0, 1/2]$ and all six benchmark combinations of Motzkin ($M^{(\varepsilon)}$ and $\varepsilon^6 M(x/\varepsilon, y/\varepsilon)$) and Robinson ($R^{(\varepsilon)}$ and $\varepsilon^6 R(x/\varepsilon, y/\varepsilon)$) over the disk $(a)$, square $(b)$, and square-with-product $(c)$, we prove explicit Putinar degree bounds $8k + 4 = O(\varepsilon^{-1}) = O(\kBHC^{1/4})$ (Motzkin) and $8k + 8 = O(\varepsilon^{-1}) = O(\kBHC^{1/4})$ (Robinson), exact first-principles condition numbers
+  \[
+    \kappa_M(\varepsilon) = \frac{2 + 3\varepsilon^2 + \varepsilon^6}{4\varepsilon^4},
+    \qquad
+    \kappa_R(\varepsilon) = \frac{4 + 5\varepsilon^2 + 2\varepsilon^4 + \varepsilon^6}{2\varepsilon^4},
+  \]
+  and rigorous unboundedness: for every $d \in \N$ and every one of the six families, there exists $\varepsilon \in (0, 1/2]$ with $f^{(\varepsilon)} \notin \Qcal_d(\mathbf{g})$.
+  \emph{(3B)} For Problem~13 ($f_{13}^{(\varepsilon)} = xy + x^3 + y^3 + \varepsilon(x + y)$ on the quarter disk $x, y, 1 - x^2 - y^2 \ge 0$) and every $\varepsilon \in (0, 1]$, we prove the exact condition number $\kBHC = (3 + 2\varepsilon)/\varepsilon$ and the zero-logarithm bound
+  \[
+    \sosdeg_{\mathbf{g}_{13}}(f_{13}^{(\varepsilon)})
+    \;\le\; 4\max\!\left(3, \left\lceil \frac{3}{4\sqrt{\varepsilon}}\right\rceil\right)
+    \;\le\; \frac{3}{\sqrt{\varepsilon}} + 12
+    \;\le\; 2\sqrt{\kBHC} + 12.
+  \]
+
+  \item \textbf{Netzer $(P_{12})$ lower bound and transverse intersections $(P_5)$--$(P_6)$ (Theorem~\ref{thm:main4}, Section~\ref{sec:main4}).}
+  \emph{(4A)} For Problem~12 ($f_{12}^{(\varepsilon)} = y - 3\varepsilon^2 x + 2\varepsilon^3$ on $y - x^3, x + 1, y, 1 - y \ge 0$), we prove $\kBHC = \varepsilon^{-3}$ on $(0, 1/2]$ and the quantitative lower bound $d \ge \frac{1}{2\sqrt{2}\sqrt{\varepsilon}} + 3$ ($\kBHC \le 512(d - 3)^6$, i.e., $\Omega(\kBHC^{1/6})$) on $(0, 1/6]$.
+  \emph{(4B)} For the transverse-intersection problems $(P_5)$ ($\min (1-x)(1-y)$ on $1\pm x, 1\pm y \ge 0$) and $(P_6)$ ($\min (1-x^2)(1-y^2)$ on $1-x^2, 1-y^2 \ge 0$), we prove: (i) an all-$k \ge 2$ structural lift mapping any $\sigma_0 = 0$ Putinar certificate of $(P_5)$ at order $k$ to a certificate of $(P_6)$ at odd order $2k - 1$ with value $\vartheta/4$; (ii) exact $\Q(\sqrt{2})$ primal and $LDL^\top$ dual certifications confirming~\cite[Eq.~(9)]{baldi2026} for $(P_5)$ at $\omega = 2$ ($-(5\sqrt{2} - 7)/2$) and~\cite[Eq.~(10)]{baldi2026} for $(P_6)$ at $\omega = 3$ ($-(5\sqrt{2} - 7)/8$); and (iii) an explicit 9-moment rational strictly positive-definite dual proving
+  \[
+    \fsos[,4]^{(P_6)} \;\le\; \fmom[,4]^{(P_6)} \;\le\; -\frac{210177}{142281685} \;<\; \frac{-26 + 17\sqrt{2}}{1568} = \mathrm{Eq.\,(10)}_{\mathrm{even}}(\omega = 4),
+  \]
+  providing the first rigorous proof confirming Baldi and Ko\v{c}vara's empirical caveat~\cite[p.~13]{baldi2026} that the even-order branch of Eq.~(10) matches only for $\omega \ge 8$.
+\end{enumerate}
+
+\subsection{Related work}\label{subsec:related}
+
+Our results sit at the intersection of four lines of research in real algebraic geometry, convex optimization, and formal verification, with clear structural boundaries separating adjacent regimes.
+
+\paragraph{Qualitative Positivstellens\"atze and moment--SOS optimization.}
+Hilbert's 1888 theorem~\cite{hilbert1888} established that nonnegative multivariate polynomials need not be sums of squares, with the Motzkin~\cite{motzkin1967} and Robinson~\cite{robinson1973} sextics providing canonical explicit counterexamples (surveyed in Reznick~\cite{reznick2000}). Over compact basic semialgebraic sets, Stengle's Positivstellensatz~\cite{stengle1974}, Schm\"udgen's preordering theorem~\cite{schmudgen1991}, and Putinar's Archimedean quadratic-module theorem~\cite{putinar1993} transformed polynomial positivity into finite-dimensional semidefinite relaxations via Lasserre~\cite{lasserre2001} and Parrilo~\cite{parrilo2003}. Comprehensive accounts of this duality and its algebraic foundations appear in the monographs and surveys of Marshall~\cite{marshall2008}, Laurent~\cite{laurent2009}, Blekherman, Parrilo, and Thomas~\cite{blekherman2012}, Lasserre~\cite{lasserre2015}, de Klerk and Laurent~\cite{deklerk2019}, Powers~\cite{powers2021}, and Scheiderer~\cite{scheiderer2024}.
+
+\paragraph{Effective degree bounds in the strictly positive regime ($f > 0$).}
+Quantitative degree bounds for strictly positive polynomials began with Stengle's estimate for Schm\"udgen's theorem~\cite{stengle1996}, P\'olya-type bounds on the simplex~\cite{powers2001}, Schweighofer's effective Schm\"udgen complexity~\cite{schweighofer2004}, and Nie and Schweighofer's exponential Putinar bound~\cite{nie2007}. More recently, polynomial-kernel and Christoffel--Darboux techniques yielded sharp rates on structured domains (Slot~\cite{slot2022}, Laurent and Slot~\cite{laurent2022}, Baldi and Slot~\cite{baldi2024}) and general \L{}ojasiewicz-exponent polynomial bounds (Baldi and Mourrain~\cite{baldi2023}). Most recently, Blomenhofer et al.~\cite{blomenhofer2026} settled optimal worst-case convergence rates for the Putinar ($\Theta((\log k)^4 / k^2)$), Schm\"udgen ($\Theta((\log k)^2 / k^2)$), and LICQ-qualified ($\Theta(1/k^4)$) hierarchies, which imply the $O(\varepsilon^{-1/4})$ upper bound in Conjecture~2 of~\cite{baldi2026}. By contrast, all of these bounds assume $f > 0$ (or measure relaxation error $f_{\min} - f_{\mathrm{sos},\omega}$ under strict positivity) and do not resolve exact finite-degree Putinar membership $\sosdeg_{\mathbf{g}}(f)$ when $f$ vanishes on $\Scal(\mathbf{g})$, nor exact finite-order values on singular benchmarks.
+
+\paragraph{Boundary zeros, finite convergence, and slow/exact benchmarks.}
+When $f$ attains zeros on $\Scal(\mathbf{g})$, Scheiderer~\cite{scheiderer2005} and Marshall~\cite{marshall2006} characterized finite quadratic-module representations via local algebraic and Boundary Hessian Conditions, while Netzer~\cite{netzer2009} analyzed stability of quadratic modules (introducing the prototype behind Problem~12) and Nie~\cite{nie2014} proved generic finite convergence of Lasserre's hierarchy. Even when finite convergence holds, the required relaxation degree can grow arbitrarily large as optimality conditions degenerate: Henrion, Le Franc, and Magron~\cite{henrion2025} established arbitrarily slow finite convergence for a parametric univariate quadratic problem, and Henrion~\cite{henrion2026} derived exact rational relaxation values for Stengle's univariate benchmark $(P_3)$ (Eq.~(8) of~\cite{baldi2026}). Our work complements these univariate analyses by resolving bivariate singular minimizers $(P_1, P_2)$, proving the first exact two-sided $\Theta(\kBHC^{1/4})$ quantitative BHC law on $(P_{14})$, establishing zero-logarithm bivariate degree bounds on $(P_{10}, P_{11}, P_{13})$, proving quantitative lower bounds on $(P_{12})$, and certifying structural lifts and exact rational separation on $(P_5, P_6)$.
+
+\paragraph{Exact SOS certification and machine-checked formalization.}
+Bridging floating-point SDP output and rigorous algebra has motivated rational SOS rounding (Peyrl and Parrilo~\cite{peyrl2008}), multiple-precision SDP solvers (Nakata~\cite{nakata2010}), and symbolic-numeric exact Putinar algorithms (Magron and Safey El Din~\cite{magron2021}), culminating in the experimental conjectures of Baldi and Ko\v{c}vara~\cite{baldi2026}. On the analytic side, our constructions draw on classical interval positivity (Luk\'acs~\cite{lukacs1918}) and Chebyshev extremal approximation (Rivlin~\cite{rivlin1990}). Unlike numerical or computer-algebra verifications, every theorem in the present paper is formally checked in Lean~4~\cite{demoura2021} using Mathlib4~\cite{mathlib2020} against a single proof-free specification file \id{PutinarDegree/Statement.lean} (509 lines) and independently audited via fail-closed axiom, isolation, and kernel-replay checks.
+
+\paragraph{Organization.}
+Section~\ref{subsec:overview} summarizes our four proof techniques, notation table, architectural and geometric figures, and a concrete worked example. Section~\ref{sec:prelim} establishes the formal framework, first-principles BHC conditioning, Luk\'acs representations, and Chebyshev extremal growth. Sections~\ref{sec:main1}, \ref{sec:main2}, \ref{sec:main3}, and~\ref{sec:main4} present self-contained proofs of Main Theorems~1, 2, 3, and~4, respectively. Section~\ref{sec:verification} details the Lean~4 verification architecture, exact Python cross-checks, transparency boundaries, and the four preserved open problems.
+
+\subsection{Proof overview, notation, and worked example}\label{subsec:overview}
+
+Four structural mechanisms unify the proofs across our 12-module acyclic Lean~4 architecture (Figure~\ref{fig:dag}) and notation table (Table~\ref{tab:notation}).
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Complex trigonometric primal SOS and Lagrange-orthogonal dual measures (Main Theorem~1).}
+  For every $\omega \ge 2$, taking the real and imaginary parts of $Z_\omega(t) = e^{i(2\omega-2)t}((2\omega-2)\cos t - i\sin t)$ yields polynomials $Q_\omega, P_\omega$ of degrees $\omega-2, \omega-1$ satisfying the exact identity $x^3 Q_\omega(x)^2 + (1-x)P_\omega(x)^2 = (2\omega-3)(2\omega-1)x + 1$, which lifts directly into $\Qcal_{2\omega}$ for both $(P_2)$ and $(P_1)$. Dually, the nodal polynomial $A_\omega(x) = (1-x)P_\omega(x)$ has $\omega$ simple real roots $r_0 \in (-1, 0) < r_1 < \dots < r_{\omega-1} = 1$; a hyperbolic $\tanh$ bound locates $r_0 = -\sinh^2 u_0$ and exact derivative identities yield $r_j^3 Q_\omega(r_j) A_\omega'(r_j) < 0$ at every node, producing a strictly positive probability measure $\mu_\omega = \sum_{j=0}^{\omega-1} w_j \delta_{(r_j, 0)}$ whose localizing matrix $M_{\omega-2}(x^3 - y^2) \succeq 0$ follows by Lagrange orthogonality and a rank-1 shift (Figure~\ref{fig:geom}(b)).
+
+  \item \textbf{Parity-invariant truncation and unified Chebyshev extremal growth (Main Theorems~2 and~4A).}
+  Restricting any degree-$d$ certificate of $(P_{14})$ or $(P_{12})$ to $y = 0$ isolates a univariate SOS multiplier $s_1(x)$ that is bounded on a subinterval ($[-1, -\varepsilon]$ or $[-1, -3\varepsilon]$) yet forced large at a nearby point ($0$ or $\varepsilon$). On $(P_{14})$, parity of even SOS polynomials forces $\deg(s_1) \le d - 4$ for \emph{both} even and odd $d$; the affine Chebyshev extremal bound then gives $T_D(1 + 4\varepsilon) \ge 5/3$ (resp.\ $T_D(1 + 16\varepsilon) \ge 43/11$ on $(P_{12})$), yielding sharp degree lower bounds matched on $(P_{14})$ by $s_1(x) = \frac{1}{3\varepsilon^2}(U_{m-1}(1+x)/m)^4$ plus $[-1, 1]$-Luk\'acs (Figure~\ref{fig:geom}(a)).
+
+  \item \textbf{Monotone $k=1$ reduction, zero-log bivariate factorization, and Gram compactness (Main Theorem~3).}
+  Strict decrease of $u \mapsto u\cot u$ on $(0, \pi/2)$ reduces the radial trigonometric inequality for all $k \ge 1$ in $(P_{10\mathrm{a}})$ to the single $k = 1$ SOS identity $u^2(4u-1)^2((4u-5)^2 + 8) \ge 0$, while $(5-4t) - (3-2t)(2-t)^2 = (t-1)^2(2t-7) \le 0$ transfers it in one line to Robinson $(P_{11\mathrm{a}})$ and $(x, y) \mapsto (x/\sqrt{2}, y/\sqrt{2})$ lifts both to the square constraints $(b, c)$. Unboundedness follows by rescaling to $(\varepsilon_n X, \varepsilon_n Y)$ and extracting a convergent PSD Gram subsequence on a unisolvent tensor Lagrange grid. On $(P_{13})$, an exact bivariate identity in $u = x+y, v = x-y$ paired with odd-degree Luk\'acs on $[0, \sqrt{2}]$ eliminates all logarithmic factors for all $\varepsilon \in (0, 1]$.
+
+  \item \textbf{Quadratic Chebyshev lifting and exact algebraic/rational $LDL^\top$ duals (Main Theorem~4B).}
+  The substitution $(x', y') = (2x^2 - 1, 2y^2 - 1)$ lifts every $\sigma_0 = 0$ order-$k$ certificate of $(P_5)$ to an odd-order $2k - 1$ certificate of $(P_6)$ with factor $1/4$. Explicit $\Q(\sqrt{2})$ primal SOS and $LDL^\top$-factored dual moment tables certify $(P_5)$ ($\omega = 2$) and $(P_6)$ ($\omega = 3$), while an explicit 9-moment rational table with 12 strictly positive-definite parity blocks separates $(P_6)$ at even $\omega = 4$ strictly below Eq.~(10).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Compact notation table aligned with \texttt{PutinarDegree/Statement.lean} and \texttt{REVIEW\_GUIDE.md}.}
+\label{tab:notation}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}@{}}
+\toprule
+Symbol & Lean Identifier (\id{Statement.lean}) & Meaning and Domain \\
+\midrule
+$\R[x, y],\; x, y$ & \id{Poly2}, \id{X}$_0$, \id{X}$_1$, \id{eval2} & Bivariate real polynomials \id{MvPolynomial (Fin 2)}~$\R$ and evaluation \\
+$\Scal(\mathbf{g}),\; Z,\; \|f\|_1$ & \id{semialgSet}, \id{zeroSet}, \id{polyL1Norm} & Basic semialgebraic set, zero set $\{f=0\}\cap\Scal(\mathbf{g})$, monomial $\ell_1$-norm \\
+$\Sigma^2,\; \Qcal_d(\mathbf{g}),\; \sosdeg$ & \id{IsSOS}, \id{InTruncQM}, \id{InTruncQMNoSig0}, \id{sosdeg} & SOS cone, degree-$d$ truncated quadratic module (and $\sigma_0 = 0$ form), Putinar degree \\
+$\Qcal_d(\mathbf{g})^\vee,\; \fsos[,\omega],\; \fmom[,\omega]$ & \id{DualCone}, \id{fSos}, \id{fMom}, \id{ExactRelaxationValue} & Dual moment cone, order-$\omega$ SOS/moment bounds, bundled primal+dual attainment \\
+$\nabla p,\; \nabla^2 p,\; \Lcal$ & \id{grad2}, \id{hess2}, \id{hessQuad}, \id{lagrangian} & Formal partial derivatives (\id{pderiv}), Hessian quadratic form, Lagrangian \\
+$\Jcal_z,\; \bLICQ, \bSC, \bSOSC, \bslack$ & \id{IsAdmissibleWith}, \id{betaLICQ}, \id{betaSC}, \id{betaSOSC}, \id{betaSlack} & Admissible active sets with KKT multipliers $\lambda_j > 0$ and four BHC margins in \id{EReal} \\
+$\bBHC,\; \kBHC$ & \id{betaPair}, \id{bhcPointMargin}, \id{bhcMargin}, \id{bhcCond} & Global BHC margin $\min\{1, \inf_{z \in Z} \max_{J \in \Jcal_z} \beta(J)\}$ and $\kBHC = \bBHC^{-1}$ \\
+$(P_1), (P_2), (P_5), (P_6)$ & \id{fP1}/\id{gP1}, \id{fP2}/\id{gP2}, \id{fP5}/\id{gP5}, \id{fP6}/\id{gP6} & Singular cusp and transverse intersection benchmarks (Eqs.~(7), (9), (10)) \\
+$(P_{10})\text{--}(P_{14})$ & \id{motzkin*}, \id{robinson*}, \id{gDisk}/\id{gSquare*}, \id{fP12}--\id{fP14} & Parametric BHC-degenerating families (Motzkin, Robinson, Netzer, SC, LICQ) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\resizebox{0.99\textwidth}{!}{%
+\begin{tikzpicture}[
+  x=1.0cm, y=1.0cm,
+  mod/.style={draw=black, fill=white, rectangle, rounded corners=1.5pt,
+              align=center, font=\scriptsize, inner xsep=2pt, inner ysep=2.5pt, line width=0.55pt},
+  spec/.style={mod, line width=1.10pt},
+  dep/.style={-{Stealth[length=4pt,width=3pt]}, black, line width=0.55pt},
+  dashdep/.style={-{Stealth[length=4pt,width=3pt]}, black!70, dashed, line width=0.50pt},
+  lane/.style={font=\scriptsize\itshape, black!75, anchor=west}
+]
+  \node[lane] at (0.15, -0.85) {Analytic foundation spine};
+  \node[lane] at (4.70, -0.85) {Independent theorem branches (Main Theorems 1--4)};
+
+  \node[spec, text width=2.15cm, minimum height=0.86cm] (Statement) at (1.30, 4.80) {\texttt{Statement}\\{\tiny 509L, 0 thms}};
+  \node[mod,  text width=2.15cm, minimum height=0.86cm] (Base)      at (1.30, 3.20) {\texttt{Base}\\{\tiny 1007L, cone/duality}};
+  \node[mod,  text width=2.15cm, minimum height=0.86cm] (Lukacs)    at (1.30, 1.60) {\texttt{Lukacs}\\{\tiny 941L, Luk\'acs}};
+  \node[mod,  text width=2.15cm, minimum height=0.86cm] (Chebyshev) at (1.30, 0.00) {\texttt{Chebyshev}\\{\tiny 652L, $T_n/U_n$/$\cot$}};
+
+  \node[mod, text width=2.75cm, minimum height=0.86cm] (P1P2)    at (6.30, 4.80) {\texttt{P1P2}\\{\tiny 1500L, Thm.\,1 ($P_1/P_2$)}};
+  \node[mod, text width=2.75cm, minimum height=0.86cm] (P14)     at (6.30, 3.60) {\texttt{P14}\\{\tiny 977L, Thm.\,2 ($P_{14}$ LICQ)}};
+  \node[mod, text width=3.08cm, minimum height=0.86cm] (MRUpper) at (5.30, 2.40) {\texttt{MotzkinRobinsonUpper}\\{\tiny 810L, Thm.\,3A upper}};
+  \node[mod, text width=2.75cm, minimum height=0.86cm] (MR)      at (9.35, 2.40) {\texttt{MotzkinRobinson}\\{\tiny 1466L, Thm.\,3A BHC/unbdd}};
+  \node[mod, text width=2.75cm, minimum height=0.86cm] (P13)     at (6.30, 1.20) {\texttt{P13}\\{\tiny 816L, Thm.\,3B ($P_{13}$ SC)}};
+  \node[mod, text width=3.08cm, minimum height=0.86cm] (P12Tr)   at (5.30, 0.00) {\texttt{P12AndTransverse}\\{\tiny 1253L, Thm.\,4A+4B lift}};
+  \node[mod, text width=2.75cm, minimum height=0.86cm] (TrDual)  at (9.35, 0.00) {\texttt{TransverseDual}\\{\tiny 1056L, Thm.\,4B duals}};
+
+  \node[spec, text width=2.15cm, minimum height=0.92cm] (Master) at (13.20, 2.40) {\texttt{Master}\\{\tiny 83L, 6 specs}};
+
+  \draw[dep] (Statement.south) -- (Base.north);
+  \draw[dep] (Base.south) -- (Lukacs.north);
+  \draw[dep] (Lukacs.south) -- (Chebyshev.north);
+
+  \draw[black, line width=0.55pt] (Chebyshev.east) -- (3.20, 0.00) -- (3.20, 4.80);
+  \draw[dep] (3.20, 4.80) -- (P1P2.west);
+  \draw[dep] (3.20, 3.60) -- (P14.west);
+  \draw[dep] (3.20, 2.40) -- (MRUpper.west);
+  \draw[dep] (3.20, 1.20) -- (P13.west);
+  \draw[dep] (3.20, 0.00) -- (P12Tr.west);
+
+  \draw[dep] (MRUpper.east) -- (MR.west);
+  \draw[dep] (P12Tr.east) -- (TrDual.west);
+
+  \draw[black, line width=0.55pt] (P1P2.east)   -- (11.40, 4.80) -- (11.40, 0.00);
+  \draw[black, line width=0.55pt] (P14.east)    -- (11.40, 3.60);
+  \draw[black, line width=0.55pt] (MR.east)     -- (11.40, 2.40);
+  \draw[black, line width=0.55pt] (P13.east)    -- (11.40, 1.20);
+  \draw[black, line width=0.55pt] (TrDual.east) -- (11.40, 0.00);
+  \draw[dep] (11.40, 2.40) -- (Master.west);
+
+  \draw[dashdep] (Statement.north) -- (1.30, 6.05) -- (13.20, 6.05)
+    node[pos=0.50, fill=white, inner sep=1.5pt, font=\tiny\itshape] {direct spec locks}
+    -- (Master.north);
+  \draw[dashdep] (Base.east) -- (2.80, 3.20) -- (2.80, 5.65) -- (12.60, 5.65)
+    node[pos=0.50, fill=white, inner sep=1.5pt, font=\tiny\itshape] {non-vacuity ($-1 \notin Q_d$)}
+    -- (12.60, 2.86);
+\end{tikzpicture}}
+\caption{Acyclic 12-module Lean~4.36.0 dependency architecture of \texttt{PutinarDegree} (11,070 declaration lines plus 23-line thin barrel). Thick borders mark the proof-free Mathlib-only specification \texttt{Statement.lean} and top-level \texttt{Master.lean}.}
+\label{fig:dag}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\resizebox{0.99\textwidth}{!}{%
+\begin{tikzpicture}[
+  x=0.92cm, y=0.92cm,
+  ax/.style={-{Stealth[length=4pt,width=2.8pt]}, black!75, line width=0.50pt},
+  curve/.style={black, line width=0.95pt},
+  dashedcurve/.style={black!70, dashed, line width=0.65pt},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1.2pt}
+]
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\footnotesize\bfseries] at (0.0, 3.48) {(a) Problem 14: LICQ degeneration ($\varepsilon > 0$)};
+
+    \begin{scope}
+      \clip (0, 0) circle (2.10);
+      \fill[black!14]
+        plot[domain=-1.0:0.0, samples=70] ({2.1*\x}, {2.1*(-\x*\x*\x - 0.3675*\x)})
+        -- (0, 0) -- (-2.10, 0) -- cycle;
+    \end{scope}
+    \begin{scope}
+      \clip (-2.45, -0.25) rectangle (2.45, 2.75);
+      \draw[dashedcurve] (2.10, 0) arc (0:180:2.10);
+      \draw[curve] plot[domain=-0.96:0.0, samples=70] ({2.1*\x}, {2.1*(-\x*\x*\x - 0.3675*\x)});
+    \end{scope}
+
+    \draw[ax] (-2.50, 0.0) -- (2.48, 0.0) node[right, font=\scriptsize] {$x$};
+    \draw[ax] (0.0, -0.35) -- (0.0, 2.75) node[above, font=\scriptsize] {$y$};
+
+    \draw[black, line width=2.0pt] (-2.10, 0.0) -- (-0.735, 0.0);
+    \fill[black] (-2.10, 0.0) circle (1.8pt);
+    \fill[black] (-0.735, 0.0) circle (1.8pt);
+    \fill[black] (0.0, 0.0) circle (2.2pt);
+
+    \node[lbl] at (-2.10, -0.36) {$-1$};
+    \node[lbl] at (-0.735, -0.36) {$-\varepsilon$};
+    \node[lbl] at (0.26, -0.36) {$0$};
+    \node[lbl] at (2.10, -0.36) {$1$};
+
+    \node[lbl] at (-1.18, 0.62) {$\mathcal{S}(\mathbf{g}_{14}^{(\varepsilon)})$};
+    \node[lbl, anchor=west] at (0.28, 2.15) {$1 - x^2 - y^2 \ge 0$};
+    \node[lbl, anchor=east] at (-0.18, 2.48) {$y = -x^3 - 3\varepsilon^2 x$};
+    \draw[-{Stealth[length=3.5pt,width=2.5pt]}, black!80, line width=0.45pt] (-1.20, 2.30) -- (-1.62, 1.55);
+
+    \draw[black, line width=0.50pt] (-2.10, -0.78) -- (-0.735, -0.78);
+    \draw[black, line width=0.50pt] (-2.10, -0.68) -- (-2.10, -0.88);
+    \draw[black, line width=0.50pt] (-0.735, -0.68) -- (-0.735, -0.88);
+    \node[lbl] at (-1.42, -1.24) {$0 \le s_1(x) \le \frac{1}{4\varepsilon^2}$};
+
+    \draw[-{Stealth[length=3.5pt,width=2.5pt]}, black, line width=0.50pt] (1.28, -0.96) -- (0.09, -0.09);
+    \node[lbl] at (1.42, -1.24) {$s_1(0) = \frac{1}{3\varepsilon^2}$};
+  \end{scope}
+
+  \begin{scope}[shift={(8.45,0)}]
+    \node[font=\footnotesize\bfseries] at (0.25, 3.48) {(b) Problems 1 \& 2: cusp and dual nodes ($\omega = 2$)};
+
+    \begin{scope}
+      \clip (-2.05, -2.25) rectangle (2.55, 2.55);
+      \fill[black!8]
+        plot[domain=0.0:1.0, samples=60] ({2.1*\x}, {2.1*(\x^1.5)})
+        -- plot[domain=1.0:0.0, samples=60] ({2.1*\x}, {-2.1*(\x^1.5)})
+        -- cycle;
+      \begin{scope}
+        \clip (0, 0) circle (2.10);
+        \fill[black!18]
+          plot[domain=0.0:1.0, samples=60] ({2.1*\x}, {2.1*(\x^1.5)})
+          -- plot[domain=1.0:0.0, samples=60] ({2.1*\x}, {-2.1*(\x^1.5)})
+          -- cycle;
+      \end{scope}
+      \draw[curve] plot[domain=0.0:1.0, samples=60] ({2.1*\x}, {2.1*(\x^1.5)});
+      \draw[curve] plot[domain=0.0:1.0, samples=60] ({2.1*\x}, {-2.1*(\x^1.5)});
+      \draw[curve] (2.10, -2.10) -- (2.10, 2.10);
+      \draw[dashedcurve] (2.10, 0) arc (0:115:2.10);
+      \draw[dashedcurve] (2.10, 0) arc (0:-75:2.10);
+    \end{scope}
+
+    \draw[ax] (-2.05, 0.0) -- (2.68, 0.0) node[right, font=\scriptsize] {$x$};
+    \draw[ax] (0.0, -1.65) -- (0.0, 2.75) node[above, font=\scriptsize] {$y$};
+
+    \fill[black] (-1.05, 0.0) circle (2.5pt);
+    \fill[black] (2.10, 0.0) circle (2.5pt);
+    \draw[black, fill=white, line width=0.8pt] (0.0, 0.0) circle (2.2pt);
+
+    \node[lbl] at (-1.05, -0.40) {$r_0 = -\frac{1}{2}$};
+    \node[lbl] at (-1.05, 0.44) {$w_0 = \frac{8}{9}$};
+    \node[lbl] at (2.10, -0.40) {$r_1 = 1$};
+    \node[lbl] at (2.10, 0.44) {$w_1 = \frac{1}{9}$};
+    \node[lbl] at (-0.98, -1.05) {cusp $(0, 0)$};
+    \draw[-{Stealth[length=3.5pt,width=2.5pt]}, black!80, line width=0.45pt] (-0.52, -0.88) -- (-0.08, -0.10);
+
+    \node[lbl, anchor=east] at (1.52, 1.65) {$x^3 - y^2 \ge 0$};
+    \node[lbl, anchor=west] at (0.35, 2.38) {$1 - x^2 - y^2 \ge 0$};
+    \node[lbl] at (-0.15, -1.92) {$L_2(x) = -\frac{1}{3} = f_{\mathrm{sos},2} = f_{\mathrm{mom},2}$};
+  \end{scope}
+\end{tikzpicture}}
+\caption{Geometric mechanisms underlying Main Theorems~1 and~2. (a)~Near-tangency of $y = -x^3 - 3\varepsilon^2 x$ and $y = 0$ on $(P_{14})$ forces $s_1(x) \in [0, \frac{1}{4\varepsilon^2}]$ on $[-1, -\varepsilon]$ while $s_1(0) = \frac{1}{3\varepsilon^2}$. (b)~Singular cusp $(P_1)$ (dark shading) and $(P_2)$ (light shading) with the exact $\omega = 2$ dual probability measure $\mu_2 = \frac{8}{9}\delta_{(-1/2, 0)} + \frac{1}{9}\delta_{(1, 0)}$.}
+\label{fig:geom}
+\end{figure}
+
+\begin{example}[Concrete witnesses at $\omega = 2$ and $\varepsilon = 1/2$]\label{ex:worked}
+To illustrate both exact duality and degree truncation concretely:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Problems~1 and~2 at $\omega = 2$.} Here $Q_2(x) = 2$ and $P_2(x) = 2x + 1$ satisfy $x^3 \cdot 2^2 + (1 - x)(2x + 1)^2 = 3x + 1$. Dividing by $3$ and adding $\frac{4}{3}y^2$ yields
+  \[
+    x + \frac{1}{3}
+    = \frac{4}{3} y^2 + \frac{4}{3}(x^3 - y^2) + \frac{1}{3}(2x + 1)^2 (1 - x) \in \Qcal_4(\mathbf{g}_2),
+  \]
+  and substituting $1 - x = \frac{1}{2}(1 - x)^2 + \frac{1}{2}y^2 + \frac{1}{2}(1 - x^2 - y^2)$ lifts this directly into $\Qcal_4(\mathbf{g}_1)$. Conversely, the nodal polynomial $A_2(x) = (1 - x)(2x + 1)$ has roots $r_0 = -1/2, r_1 = 1$, giving the positive probability measure $\mu_2 = \frac{8}{9}\delta_{(-1/2, 0)} + \frac{1}{9}\delta_{(1, 0)}$ with $L_2(1) = 1$, $L_2(x) = -1/3$, and $L_2(x^3 - y^2) = \frac{8}{9}(-\frac{1}{8}) + \frac{1}{9}(1) = 0$. Hence $\fsos[,2] = \fmom[,2] = -1/3$ for both $(P_1)$ and $(P_2)$.
+  \item \emph{Problem~14 at $\varepsilon = 1/2$.} Here $m = \lceil 2/\sqrt{1/2}\rceil = 3$ and $U_2(1 + x)/3 = (4x^2 + 8x + 3)/3$, giving $s_1(x) = \frac{4}{3}((4x^2 + 8x + 3)/3)^4 \in \Sigma^2$ of degree $8$. The residual $r(x) = -x - s_1(x)(-x^3 - \frac{3}{4}x) = x^2 q_{14}(x)$ has degree $11 \le 12$, where $q_{14}(-1) = 236/243 > 0$, $q_{14}(0) = 32/3 > 0$, and $q_{14}$ has zero real roots in $(-1, 1)$, so Luk\'acs on $[-1, 1]$ yields $-x \in \Qcal_{12}(\mathbf{g}_{14}^{(1/2)})$. By contrast, if $-x \in \Qcal_4(\mathbf{g}_{14}^{(1/2)})$, then $\deg(s_1) \le 4 - 4 = 0$ forces the constant $s_1 \equiv \frac{1}{3(1/2)^2} = \frac{4}{3}$, giving $s_0(-1) = 1 - \frac{4}{3}(1 + \frac{3}{4}) = -\frac{4}{3} < 0$, contradicting $s_0 \in \Sigma^2$; thus $-x \notin \Qcal_4(\mathbf{g}_{14}^{(1/2)})$.
+\end{itemize}
+\end{example}
+
+\section{Preliminaries, BHC Conditioning, Luk\'acs, and Chebyshev Bounds}\label{sec:prelim}
+
+\subsection{Truncated quadratic modules, moment--SOS duality, and BHC conditioning}\label{subsec:defs}
+
+Throughout, let $\R[x, y]$ denote the ring of bivariate real polynomials (\id{Poly2 := MvPolynomial (Fin 2)}~$\R$) with total degree $\deg(p)$ (\id{totalDegree}, where $\deg(0) = 0$) and monomial $\ell_1$-norm $\|f\|_1 \coloneqq \sum_{\alpha} |\mathrm{coeff}_\alpha(f)|$. For a finite list of constraint polynomials $\mathbf{g} = [g_1, \dots, g_m]$, define the basic closed semialgebraic set $\Scal(\mathbf{g}) \coloneqq \{z \in \R^2 : \forall i,\; g_i(z) \ge 0\}$ and zero set $Z(f; \mathbf{g}) \coloneqq \{z \in \Scal(\mathbf{g}) : f(z) = 0\}$.
+
+\begin{definition}[Truncated quadratic module and moment--SOS relaxations]\label{def:qm}
+Let $\Sigma^2 \subset \R[x, y]$ denote the cone of finite sums of squares of polynomials. For $d \in \N$, the \emph{degree-$d$ truncated quadratic module} is
+\[
+  \Qcal_d(\mathbf{g}) \coloneqq
+  \left\{\sigma_0 + \sum_{i=1}^m \sigma_i g_i : \sigma_0, \sigma_i \in \Sigma^2,\; \deg(\sigma_0) \le d,\; \deg(\sigma_i g_i) \le d\right\},
+\]
+and $\Qcal_d^0(\mathbf{g}) \subseteq \Qcal_d(\mathbf{g})$ (\id{InTruncQMNoSig0}) denotes the subcone with $\sigma_0 = 0$. Define $\sosdeg_{\mathbf{g}}(f) \coloneqq \inf\{d \in \N : f \in \Qcal_d(\mathbf{g})\}$. The dual convex cone is $\Qcal_d(\mathbf{g})^\vee \coloneqq \{L \in \mathrm{Hom}_\R(\R[x, y], \R) : \forall q \in \Qcal_d(\mathbf{g}),\; L(q) \ge 0\}$. For relaxation order $\omega \in \N$,
+\[
+  \fsos[,\omega](\mathbf{g}, f) \coloneqq \sup\{\vartheta \in \R : f - \vartheta \in \Qcal_{2\omega}(\mathbf{g})\},
+  \quad
+  \fmom[,\omega](\mathbf{g}, f) \coloneqq \inf\{L(f) : L \in \Qcal_{2\omega}(\mathbf{g})^\vee,\; L(1) = 1\}.
+\]
+We say $(\mathbf{g}, f, \omega)$ has \emph{exact relaxation value} $v \in \R$ (\id{ExactRelaxationValue}) if $f - v \in \Qcal_{2\omega}(\mathbf{g})$, there exists $L \in \Qcal_{2\omega}(\mathbf{g})^\vee$ with $L(1) = 1$ and $L(f) = v$, both feasible sets are nonempty and appropriately bounded, and $\fsos[,\omega] = \fmom[,\omega] = v$.
+\end{definition}
+
+\begin{lemma}[Weak duality and universal non-vacuity; \id{Base.lean}]\label{lem:weak_duality}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item Every $q \in \Qcal_d(\mathbf{g})$ satisfies $\deg(q) \le d$ and $q(z) \ge 0$ for all $z \in \Scal(\mathbf{g})$. In particular, if $\Scal(\mathbf{g}) \neq \emptyset$, then $-1 \notin \Qcal_d(\mathbf{g})$ for all $d \in \N$.
+  \item For every $\vartheta \in \R$ with $f - \vartheta \in \Qcal_{2\omega}(\mathbf{g})$ and every $L \in \Qcal_{2\omega}(\mathbf{g})^\vee$ with $L(1) = 1$, we have $\vartheta \le L(f)$. Consequently, whenever both primal and dual sets are nonempty, $\fsos[,\omega](\mathbf{g}, f) \le \fmom[,\omega](\mathbf{g}, f)$, and attaining $\vartheta = L(f) = v$ implies exact relaxation value $v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a)~Every term $\sigma_0$ or $\sigma_i g_i$ has total degree $\le d$ and is nonnegative at every $z \in \Scal(\mathbf{g})$; evaluating $-1$ at any $z \in \Scal(\mathbf{g})$ yields $-1 < 0$, ruling out $-1 \in \Qcal_d(\mathbf{g})$.
+(b)~By linearity and $L(1) = 1$, $0 \le L(f - \vartheta) = L(f) - \vartheta$, so $\vartheta \le L(f)$. Taking the supremum over $\vartheta$ and infimum over $L$ gives boundedness and $\fsos[,\omega] \le \fmom[,\omega]$; matching primal and dual values at $v$ forces equality.
+\end{proof}
+
+Following~\cite[Definition~1, pp.~4--5]{baldi2026}, we formalize the Boundary Hessian Condition (BHC) margin and condition number directly from formal partial derivatives $\nabla p(z) \in \R^2$ and $\nabla^2 p(z) \in \R^{2 \times 2}$.
+
+\begin{definition}[First-principles BHC conditioning; \id{Statement.lean:172--258}]\label{def:bhc}
+Given $f$ and $\mathbf{g} = [g_1, \dots, g_m]$, an active index subset $J \subseteq \{1, \dots, m\}$ with multiplier vector $\lambda : \{1, \dots, m\} \to \R$ is \emph{admissible at $z \in Z(f; \mathbf{g})$} (\id{IsAdmissibleWith}) if: (i) $g_j(z) = 0$ for all $j \in J$; (ii) the gradients $\{\nabla g_j(z)\}_{j \in J}$ are linearly independent; (iii) $\lambda_j > 0$ for $j \in J$ and $\lambda_j = 0$ for $j \notin J$; and (iv) $\nabla f(z) = \sum_{j \in J} \lambda_j \nabla g_j(z)$. Let $\Lcal_{J,\lambda} \coloneqq f - \sum_{j \in J} \lambda_j g_j$. In the extended real line $\overline{\R} = \R \cup \{-\infty, +\infty\}$ (with $\inf \emptyset = +\infty$), define:
+\begin{align*}
+  \bLICQ(z, J) &\coloneqq \inf\left\{\left\|\sum_{j \in J} u_j \nabla g_j(z)\right\|_2 : \sum_{j \in J} u_j^2 = 1\right\},
+  \qquad
+  \bSC(J, \lambda) \coloneqq \inf_{j \in J} \frac{\lambda_j}{\|f\|_1}, \\
+  \bSOSC(z, J, \lambda) &\coloneqq \inf\left\{\frac{w^\top \nabla^2 \Lcal_{J,\lambda}(z) w}{\|f\|_1} : \|w\|_2 = 1,\; \forall j \in J,\; \nabla g_j(z) \cdot w = 0\right\}, \\
+  \bslack(z) &\coloneqq \inf\bigl\{g_i(z) : g_i(z) \neq 0\bigr\}.
+\end{align*}
+Set $\beta(z, J, \lambda) \coloneqq \min\{\bLICQ, \bSC, \bSOSC, \bslack\}$, define the pointwise margin $\beta_z \coloneqq \sup_{(J, \lambda)} \beta(z, J, \lambda)$ over all admissible pairs $(J, \lambda)$ at $z$ (with $\beta_z = 0$ if none exists), and define the global margin and condition number
+\[
+  \bBHC(f; \mathbf{g}) \coloneqq \min\bigl(1,\; \inf_{z \in Z(f; \mathbf{g})} \beta_z\bigr) \in \R,
+  \qquad
+  \kBHC(f; \mathbf{g}) \coloneqq \bBHC(f; \mathbf{g})^{-1}.
+\]
+\end{definition}
+
+Note that multiplying $f$ by any constant $c > 0$ scales $\lambda_j$, $\nabla^2 \Lcal_{J,\lambda}(z)$, and $\|f\|_1$ identically by $c$, leaving $Z(f; \mathbf{g})$, $\bBHC$, and $\kBHC$ strictly invariant (\id{bhcCond\_C\_mul}, \id{Base.lean:978}).
+
+\subsection{Luk\'acs interval decompositions and Chebyshev extremal growth}\label{subsec:lukacs_cheb}
+
+We summarize the two analytic workhorses proved self-containedly in \id{Lukacs.lean} and \id{Chebyshev.lean}.
+
+\begin{proposition}[Luk\'acs representations and quadratic-module lifts; \id{Lukacs.lean}]\label{prop:lukacs}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item Every univariate polynomial $p \in \R[X]$ nonnegative on $\R$ equals $a^2 + b^2$ with $\deg(a), \deg(b) \le \deg(p)/2$ (\id{nonneg\_on\_real\_is\_two\_squares}).
+  \item (\emph{Luk\'acs~\cite{lukacs1918}.}) Let $a < b$ and $N \in \N$. If $p \in \R[X]$ is nonnegative on $[a, b]$ with $\deg(p) \le 2N$, then $p = A + (X - a)(b - X) B$ for univariate SOS polynomials $A, B$ with $\deg(A) \le 2N$ and $\deg((X - a)(b - X)B) \le 2N$. If $\deg(p) \le 2N + 1$, then $p = (X - a) A + (b - X) B$ for univariate SOS $A, B$ with $\deg(A), \deg(B) \le 2N$.
+  \item (\emph{Disk, radial, and quarter-disk lifts.})
+  \begin{enumerate}[label=(\roman*),itemsep=1pt]
+    \item If $p \ge 0$ on $[-1, 1]$ with $\deg(p) \le 2N$, then $p(x) \in \Qcal_{2N}([1 - x^2 - y^2])$.
+    \item If $p \ge 0$ on $[0, 1]$ with $\deg(p) \le 2N$ and $q \in \R[x, y]$, then $q(x, y)^2\, p(x^2 + y^2) \in \Qcal_{4N + 2\deg(q)}([1 - x^2 - y^2])$.
+    \item If $p \ge 0$ on $[0, \sqrt{2}]$ with $\deg(p) \le 2N + 1$, then $p(x + y) \in \Qcal_{2N + 2}([x, y, 1 - x^2 - y^2])$.
+  \end{enumerate}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a)~Induct on $n \ge \deg(p)$ using complex root factorization over $\C$ (Mathlib's fundamental theorem of algebra): real roots of a nonnegative polynomial have even multiplicity (contributing $(X - r)^2$), while non-real conjugate pairs contribute $(X - \alpha)^2 + \beta^2$; composing via the Brahmagupta--Fibonacci identity $(a_1^2 + b_1^2)(a_2^2 + b_2^2) = (a_1 a_2 - b_1 b_2)^2 + (a_1 b_2 + b_1 a_2)^2$ preserves $2\deg(a), 2\deg(b) \le \deg(p)$.
+(b)~Apply the M\"obius substitution $x(t) = \frac{a + b t^2}{1 + t^2} \in [a, b)$ ($t \in \R$) to homogenize $h(t) = (1 + t^2)^M p(x(t)) \ge 0$ ($M = 2N$ or $2N + 1$), write $h(t) = u(t)^2 + v(t)^2$ by (a), and split $u(t) = u_e(t^2) + t u_o(t^2)$ into even and odd parts; substituting $t^2 = (x - a)/(b - x)$ clears denominators into the stated Luk\'acs forms.
+(c)~For (i), use $1 - x^2 = y^2 + (1 - x^2 - y^2)$ in $p = A + (1 - x^2)B$. For (ii), $r = x^2 + y^2 \in \Sigma^2$ turns $r(1 - r)B(r)$ into $(x^2 + y^2)B(x^2 + y^2) \cdot (1 - x^2 - y^2)$, and multiplying by $q^2$ adds $2\deg(q)$ to total degree. For (iii), write $p(u) = u A(u) + (\sqrt{2} - u) B(u)$ by odd-degree Luk\'acs on $[0, \sqrt{2}]$ with $\deg(A), \deg(B) \le 2N$, substitute $u = x + y$, and expand $\sqrt{2} - (x + y)$ via the exact $\Qcal_2$ identity
+\begin{equation}\label{eq:sqrt2_lift}
+  \sqrt{2} - (x + y) = \frac{1}{2\sqrt{2}}\Bigl((x - y)^2 + (\sqrt{2} - x - y)^2 + 2(1 - x^2 - y^2)\Bigr).
+\end{equation}
+Since $u A(u) = x A(u) + y A(u)$ has degree $\le 2N + 1 \le 2N + 2$ and $(\sqrt{2} - u) B(u)$ has degree $\le 2N + 2$, we obtain $p(x + y) \in \Qcal_{2N + 2}([x, y, 1 - x^2 - y^2])$.
+\end{proof}
+
+Let $T_n, U_n \in \R[X]$ denote the Chebyshev polynomials of the first and second kind ($T_n(\cos\theta) = \cos(n\theta)$, $U_n(\cos\theta)\sin\theta = \sin((n+1)\theta)$).
+
+\begin{proposition}[Chebyshev bounds and monotonicity; \id{Chebyshev.lean}]\label{prop:chebyshev}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item For every $m \ge 1$ and $x \ge 0$, $U_{m-1}(1 + x) \ge m + \frac{m(m^2 - 1)}{3} x$. For every $n \in \N$ and $\delta \ge 0$, $T_n(1 + \delta) \le \cosh(n\sqrt{2\delta})$.
+  \item (\emph{Unified Chebyshev extremal bound~\cite{rivlin1990}.}) Let $a < b \le x_0$, $\delta > 0$, $c \ge 0$, and $D \in \N$. Suppose $(2x_0 - a - b)/(b - a) \le 1 + \delta$, and let $p \in \R[X]$ satisfy $\deg(p) \le D$, $|p(x)| \le 1$ on $[a, b]$, and $p(x_0) \ge \cosh(c)$. Then $D \ge c/\sqrt{2\delta}$.
+  \item The function $u \mapsto u\cot u$ is strictly decreasing on $(0, \pi/2)$. Consequently, for $0 < \alpha_1 \le \alpha_2 < \pi/2$: if $0 < y \le 1$, then $\frac{\sin(y\alpha_1)}{\sin\alpha_1} \le \frac{\sin(y\alpha_2)}{\sin\alpha_2}$; if $y \ge 1$ and $y\alpha_2 \le \pi/2$, then $\frac{\sin(y\alpha_1)}{\sin\alpha_1} \ge \frac{\sin(y\alpha_2)}{\sin\alpha_2}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a)~The lower bound on $U_{m-1}(1 + x)$ follows by induction on $m$ from $U_m(1+x) = 2(1+x)U_{m-1}(1+x) - U_{m-2}(1+x)$ using $U_0(1+x) = 1$, $U_1(1+x) = 2 + 2x$, and $U_{m-1}(1+x) \ge m$. For $T_n(1 + \delta)$, choose $u \ge 0$ with $\cosh u = 1 + \delta$; since $\cosh u \ge 1 + u^2/2$, we have $u \le \sqrt{2\delta}$, and hence $T_n(1+\delta) = \cosh(nu) \le \cosh(n\sqrt{2\delta})$.
+(b)~If $D = 0$, then $p$ is constant with $|p(x_0)| \le 1$, so $\cosh(c) \le 1$ forces $c = 0$ and $D \ge 0 = c/\sqrt{2\delta}$. Assume $D \ge 1$ and rescale $[a, b]$ to $[-1, 1]$, mapping $x_0$ to $t_0 = \frac{2x_0 - a - b}{b - a} \in [1, 1 + \delta]$. If $p(x_0) > T_D(t_0)$, let $\gamma \coloneqq p(x_0)/T_D(t_0) > 1$ and consider $q(t) \coloneqq \gamma T_D(t) - \tilde{p}(t)$ ($\tilde{p}(t) = p(\frac{a+b}{2} + \frac{b-a}{2}t)$). At the $D + 1$ Chebyshev extrema $\xi_k = \cos(k\pi/D)$ ($k = 0, \dots, D$), $(-1)^k q(\xi_k) = \gamma - (-1)^k \tilde{p}(\xi_k) \ge \gamma - 1 > 0$, so by the Intermediate Value Theorem $q$ has at least $D$ distinct roots in $(-1, 1)$, plus an additional root at $t_0 > 1$ since $q(t_0) = 0$; this gives $D + 1$ roots for a nonzero polynomial of degree $\le D$, a contradiction. Thus $\cosh(c) \le p(x_0) \le T_D(t_0) \le T_D(1 + \delta) \le \cosh(D\sqrt{2\delta})$, so $D\sqrt{2\delta} \ge c$ by strict monotonicity of $\cosh$ on $[0, \infty)$.
+(c)~On $(0, \pi/2)$, $\frac{d}{du}(u\cot u) = \frac{\sin u \cos u - u}{\sin^2 u} < 0$ because $\sin(2u) < 2u$. Setting $g_y(\alpha) = \ln\sin(y\alpha) - \ln\sin\alpha$, we have $\alpha g_y'(\alpha) = (y\alpha)\cot(y\alpha) - \alpha\cot\alpha$, which is $\ge 0$ when $y \le 1$ and $\le 0$ when $y \ge 1$ ($y\alpha \le \pi/2$).
+\end{proof}
+
+\section{Main Theorem 1: Exact All-\texorpdfstring{$\omega$}{omega} Resolution of Problems~1 and~2}\label{sec:main1}
+
+Recall $(P_1)$ ($f = x$, $\mathbf{g}_1 = [x^3 - y^2,\, 1 - x^2 - y^2]$) and $(P_2)$ ($f = x$, $\mathbf{g}_2 = [x^3 - y^2,\, 1 - x]$) from~\cite[pp.~8--10]{baldi2026}.
+
+\begin{theorem}[Main Theorem~1; \id{MainTheorem1Spec}, \id{P1P2.lean}]\label{thm:main1}
+For every integer $\omega \ge 2$, both $(P_1)$ and $(P_2)$ have exact relaxation value
+\[
+  \fsos[,\omega]^{(P_1)} = \fmom[,\omega]^{(P_1)} = \fsos[,\omega]^{(P_2)} = \fmom[,\omega]^{(P_2)}
+  = -\frac{1}{(2\omega - 3)(2\omega - 1)}.
+\]
+\end{theorem}
+
+\paragraph{Proof idea.}
+For the primal SOS bound, the complex trigonometric polynomial $Z_\omega(t) = e^{i(2\omega-2)t}((2\omega-2)\cos t - i\sin t)$ has $|Z_\omega(t)|^2 = (2\omega-3)(2\omega-1)\cos^2 t + 1$; separating real and imaginary parts into polynomials in $x = \cos^2 t$ yields a degree-$2\omega$ Putinar certificate for both $(P_2)$ and $(P_1)$ simultaneously. For the dual moment bound, we locate all $\omega$ simple real roots $r_0 \in (-1, 0) < r_1 < \dots < r_{\omega-1} = 1$ of $A_\omega(x) = (1 - x)P_\omega(x)$ (using $\tanh$ monotonicity to isolate the negative root $r_0 = -\sinh^2 u_0$), verify the uniform sign $r_j^3 Q_\omega(r_j) A_\omega'(r_j) < 0$ via exact trigonometric and hyperbolic derivative identities, and define a strictly positive discrete probability measure $\mu_\omega = \sum_{j=0}^{\omega-1} w_j \delta_{(r_j, 0)}$ whose cusp localizing matrix $M_{\omega-2}(x^3 - y^2)$ is proved PSD via Lagrange interpolation orthogonality and a rank-1 shift.
+
+\begin{proof}
+Fix $\omega \ge 2$ and set $K \coloneqq (2\omega - 3)(2\omega - 1) > 0$ and $v_\omega \coloneqq -1/K$.
+
+\emph{Step 1: Primal SOS construction (\id{p1\_primal\_1d\_identity}, \id{p1\_p2\_primal\_inTruncQM}).}
+Define the univariate polynomials
+\begin{align*}
+  R_\omega(c) &\coloneqq \frac{2\omega - 3}{2} T_{2\omega - 1}(c) + \frac{2\omega - 1}{2} T_{2\omega - 3}(c), \\
+  I_\omega(c) &\coloneqq \frac{2\omega - 3}{2} U_{2\omega - 2}(c) + \frac{2\omega - 1}{2} U_{2\omega - 4}(c).
+\end{align*}
+Using product-to-sum identities for $T_n(\cos t) = \cos(nt)$ and $U_n(\cos t)\sin t = \sin((n+1)t)$, for every $t \in \R$,
+\begin{align*}
+  R_\omega(\cos t) &= (2\omega - 2)\cos((2\omega - 2)t)\cos t + \sin((2\omega - 2)t)\sin t, \\
+  I_\omega(\cos t)\sin t &= (2\omega - 2)\sin((2\omega - 2)t)\cos t - \cos((2\omega - 2)t)\sin t.
+\end{align*}
+Since $T_{2k+1}$ is odd and $U_{2k}$ is even, $R_\omega$ is odd of degree $2\omega - 1$ and $I_\omega$ is even of degree $2\omega - 2$. Moreover, differentiating $R_\omega(\cos t)$ at $t = \pi/2$ (where $\cos t = 0, \sin t = 1$) gives
+\begin{align*}
+  R_\omega'(0)
+  &= \frac{2\omega - 3}{2} T_{2\omega-1}'(0) + \frac{2\omega - 1}{2} T_{2\omega-3}'(0) \\
+  &= (-1)^{\omega - 1}\!\left(\frac{(2\omega-3)(2\omega-1)}{2} - \frac{(2\omega-1)(2\omega-3)}{2}\right) = 0,
+\end{align*}
+so the linear coefficient of $R_\omega$ vanishes and $c^3$ divides $R_\omega(c)$. Hence there exist unique polynomials $P_\omega, Q_\omega \in \R[X]$ with $\deg(P_\omega) = \omega - 1$, $\deg(Q_\omega) = \omega - 2$, $P_\omega(c^2) = I_\omega(c)$, and $c^3 Q_\omega(c^2) = R_\omega(c)$. For $x \in (0, 1)$, setting $c = \sqrt{x} = \cos t$ ($\sin^2 t = 1 - x$) gives
+\[
+  x^3 Q_\omega(x)^2 + (1 - x) P_\omega(x)^2
+  = R_\omega(\cos t)^2 + (I_\omega(\cos t)\sin t)^2
+  = (2\omega - 2)^2 \cos^2 t + \sin^2 t
+  = K x + 1.
+\]
+Since two polynomials agreeing on $(0, 1)$ are identical, we obtain the exact polynomial identity
+\begin{equation}\label{eq:p1_1d}
+  x^3 Q_\omega(x)^2 + (1 - x) P_\omega(x)^2 = K x + 1.
+\end{equation}
+Adding $y^2 Q_\omega(x)^2$ to both sides and dividing by $K > 0$ gives
+\[
+  x - v_\omega = \frac{1}{K} y^2 Q_\omega(x)^2 + \frac{1}{K} Q_\omega(x)^2 (x^3 - y^2) + \frac{1}{K} P_\omega(x)^2 (1 - x) \in \Qcal_{2\omega}(\mathbf{g}_2),
+\]
+because $\deg(y^2 Q_\omega(x)^2) \le 2\omega - 2$, $\deg(Q_\omega(x)^2(x^3 - y^2)) \le 2\omega - 1$, and $\deg(P_\omega(x)^2(1 - x)) \le 2\omega - 1$. Replacing $1 - x$ by the exact $\Qcal_2$-identity
+\[
+  1 - x = \frac{1}{2}(1 - x)^2 + \frac{1}{2}y^2 + \frac{1}{2}(1 - x^2 - y^2)
+\]
+produces terms of total degree $\le 2(\omega - 1) + 2 = 2\omega$, certifying $x - v_\omega \in \Qcal_{2\omega}(\mathbf{g}_1)$.
+
+\emph{Step 2: Root isolation and uniform sign of $A_\omega(x) = (1 - x)P_\omega(x)$ (\id{exists\_p1\_nodes}).}
+Set $m \coloneqq 2\omega - 2 \ge 2$ and $g(t) \coloneqq m\sin(mt)\cos t - \cos(mt)\sin t = I_\omega(\cos t)\sin t$. For each $k \in \{0, \dots, \omega - 3\}$, let $a_k = \frac{(k + 1/2)\pi}{m}$ and $b_k = \frac{(k + 3/2)\pi}{m}$ in $(0, \pi/2)$. Then $(-1)^k g(a_k) = m\cos a_k > 0$ and $(-1)^k g(b_k) = -m\cos b_k < 0$, so by the Intermediate Value Theorem there exists $t_{k+1} \in (a_k, b_k)$ with $g(t_{k+1}) = 0$, giving $\omega - 2$ distinct roots $r_j = \cos^2 t_j \in (0, 1)$ of $P_\omega$ ($j = 1, \dots, \omega - 2$).
+
+For the remaining root $r_0 \in (-1, 0)$, parametrize $x = -\sinh^2 u$ ($u > 0$). Analytic continuation of the trigonometric formulas (verified algebraically via hyperbolic Chebyshev identities in \id{p1PPoly\_eval\_neg\_sinh\_sq}, \id{p1QPoly\_eval\_neg\_sinh\_sq}) gives
+\begin{align*}
+  (-1)^{\omega - 1}\cosh u \cdot P_\omega(-\sinh^2 u)
+  &= m\sinh(mu)\sinh u - \cosh(mu)\cosh u \\
+  &= \frac{2\omega - 3}{2}\cosh((2\omega - 1)u) - \frac{2\omega - 1}{2}\cosh((2\omega - 3)u), \\
+  (-1)^\omega \sinh^3 u \cdot Q_\omega(-\sinh^2 u)
+  &= m\cosh(mu)\sinh u - \sinh(mu)\cosh u \\
+  &= \frac{2\omega - 3}{2}\sinh((2\omega - 1)u) - \frac{2\omega - 1}{2}\sinh((2\omega - 3)u).
+\end{align*}
+At $u = 0$, the right-hand side for $P_\omega$ equals $-1 < 0$; at $u = \operatorname{arsinh}(1)$ (where $\sinh u = 1, \cosh u = \sqrt{2}$), since $m \ge 2$ and $\sinh(mu)/\cosh(mu) = \tanh(mu) \ge \tanh(2\operatorname{arsinh} 1) = \frac{2\sqrt{2}}{3} > \frac{\sqrt{2}}{2}$, we have $m\sinh(mu) > \sqrt{2}\cosh(mu)$, so the right-hand side is strictly positive. By IVT there exists $u_0 \in (0, \operatorname{arsinh} 1)$ such that $P_\omega(r_0) = 0$ at $r_0 \coloneqq -\sinh^2 u_0 \in (-1, 0)$. Together with $r_{\omega - 1} \coloneqq 1$, we have $\omega$ distinct simple roots $r_0 < r_1 < \dots < r_{\omega - 1} = 1$ of $A_\omega(x) = (1 - x)P_\omega(x)$ (which has degree $\omega$).
+
+We claim $r_j^3 Q_\omega(r_j) A_\omega'(r_j) < 0$ for every $j \in \{0, \dots, \omega - 1\}$. Differentiating the trigonometric and hyperbolic identities directly at each root $r_j$ of $A_\omega$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item At $r_{\omega-1} = 1$: $A_\omega'(1) = -P_\omega(1)$, and evaluating $I_\omega(1) = \frac{2\omega-3}{2}(2\omega-1) + \frac{2\omega-1}{2}(2\omega-3) = K > 0$ and $R_\omega(1) = 2\omega - 2 > 0$ gives $1^3 Q_\omega(1) A_\omega'(1) = -(2\omega - 2)K < 0$.
+  \item At $r_j = \cos^2 t_j \in (0, 1)$ ($1 \le j \le \omega - 2$): $P_\omega(r_j) = 0$ gives $g(t_j) = 0$, whence $m\sin(mt_j)\cos t_j = \cos(mt_j)\sin t_j$ and $\cos(mt_j) \neq 0$. Differentiating $P_\omega(\cos^2 t)\sin t = g(t)$ at $t_j$ yields $g'(t_j) = (m^2 - 1)\cos(mt_j)\cos t_j$ and $A_\omega'(r_j) = \sin^2 t_j\, P_\omega'(r_j) = -\frac{m^2 - 1}{2}\cos(mt_j)$, while substituting into $R_\omega(\cos t_j)$ gives $m\cos t_j \cdot r_j^3 Q_\omega(r_j) = \cos(mt_j)\cos^3 t_j\,(m^2\cos^2 t_j + \sin^2 t_j)$. Multiplying gives
+  \[
+    r_j^3 Q_\omega(r_j) A_\omega'(r_j) = -\frac{m^2 - 1}{2m} r_j \cos^2(mt_j)\bigl(m^2\cos^2 t_j + \sin^2 t_j\bigr) < 0.
+  \]
+  \item At $r_0 = -\sinh^2 u_0 \in (-1, 0)$: differentiating $(-1)^{\omega-1}\cosh u \cdot P_\omega(-\sinh^2 u) = h(u) \coloneqq m\sinh(mu)\sinh u - \cosh(mu)\cosh u$ at $u_0$ yields $h'(u_0) = (m^2 - 1)\cosh(mu_0)\sinh u_0$ and $A_\omega'(r_0) = \cosh^2 u_0\, P_\omega'(r_0) = (-1)^\omega \frac{m^2 - 1}{2}\cosh(mu_0)$. From $h(u_0) = 0$ and $\sinh(mu_0) < \cosh(mu_0)$ we get $m\sinh u_0 > \cosh u_0$ (so $m^2\sinh^2 u_0 - \cosh^2 u_0 > 0$), and substituting into the hyperbolic formula for $Q_\omega(r_0)$ yields $m\sinh u_0 \cdot r_0^3 Q_\omega(r_0) = -(-1)^\omega \sinh^3 u_0 \cosh(mu_0)(m^2\sinh^2 u_0 - \cosh^2 u_0)$. Multiplying gives
+  \[
+    r_0^3 Q_\omega(r_0) A_\omega'(r_0) = -\frac{m^2 - 1}{2m}\sinh^2 u_0 \cosh^2(mu_0)\bigl(m^2\sinh^2 u_0 - \cosh^2 u_0\bigr) < 0.
+  \]
+\end{itemize}
+
+\emph{Step 3: Positive Lagrange-orthogonal dual measure (\id{p1\_p2\_dual\_functional}).}
+At every root $r_j$ of $A_\omega$,~\eqref{eq:p1_1d} gives $r_j^3 Q_\omega(r_j)^2 = K r_j + 1$, so $Q_\omega(r_j) \neq 0$ (since $K r_j + 1 = 0$ would force $r_j^3 Q_\omega(r_j)^2 = 0$, impossible as $r_j = -1/K \neq 0$ and $Q_\omega$ shares no roots with $A_\omega$ by $r_j^3 Q_\omega(r_j) A_\omega'(r_j) < 0$). Set
+\[
+  \tilde{w}_j \coloneqq \frac{1}{-r_j^3 Q_\omega(r_j) A_\omega'(r_j)} > 0,
+  \qquad
+  W \coloneqq \sum_{j=0}^{\omega - 1} \tilde{w}_j > 0,
+  \qquad
+  w_j \coloneqq \frac{\tilde{w}_j}{W} > 0,
+\]
+and define the probability measure functional $L_\omega(p) \coloneqq \sum_{j=0}^{\omega - 1} w_j\, p(r_j, 0)$. Since every $r_j \in (-1, 1]$ satisfies $1 - r_j \ge 0$ and $1 - r_j^2 - 0^2 \ge 0$, we immediately have $L_\omega(\sigma_0) \ge 0$, $L_\omega(\sigma (1 - x)) \ge 0$, and $L_\omega(\sigma (1 - x^2 - y^2)) \ge 0$ for all $\sigma \in \Sigma^2$.
+
+To check $L_\omega(q^2 (x^3 - y^2)) \ge 0$ for every $q \in \R[x, y]$ with $\deg(q) \le \omega - 2$ (noting $\deg(q^2(x^3 - y^2)) \le 2\omega \implies \deg(q) \le \omega - 2$ since $\deg(q^2(x^3-y^2)) = 2\deg(q) + 3 \le 2\omega$), let $h(x) \coloneqq q(x, 0)$ ($\deg(h) \le \omega - 2$) and decompose
+\[
+  \tilde{h}(x) \coloneqq h(x) - \alpha Q_\omega(x),
+  \qquad
+  \alpha \coloneqq \frac{h(r_0)}{Q_\omega(r_0)},
+\]
+so $\deg(\tilde{h}) \le \omega - 2$ and $\tilde{h}(r_0) = 0$. Since $r_j > 0$ for all $j \ge 1$, every term with $j \ge 1$ has $w_j r_j^3 \tilde{h}(r_j)^2 \ge 0$, while at $j = 0$ we have $\tilde{h}(r_0) = 0$. Expanding $h = \tilde{h} + \alpha Q_\omega$ gives
+\[
+  L_\omega\bigl(q^2(x^3 - y^2)\bigr)
+  = \sum_{j=0}^{\omega - 1} w_j r_j^3 \bigl(\tilde{h}(r_j)^2 + 2\alpha \tilde{h}(r_j) Q_\omega(r_j) + \alpha^2 Q_\omega(r_j)^2\bigr).
+\]
+By Lagrange's interpolation identity, for every polynomial $F$ with $\deg(F) \le \omega - 2$, $\sum_{j=0}^{\omega - 1} \frac{F(r_j)}{A_\omega'(r_j)} = 0$. Since $w_j r_j^3 Q_\omega(r_j) = -\frac{1}{W A_\omega'(r_j)}$, both the cross term (with $F = \tilde{h}$, $\deg \le \omega - 2$) and the $Q_\omega^2$ term (with $F = Q_\omega$, $\deg = \omega - 2$) vanish identically. Thus
+\[
+  L_\omega\bigl(q^2(x^3 - y^2)\bigr) = \sum_{j=1}^{\omega - 1} w_j r_j^3 \tilde{h}(r_j)^2 \ge 0.
+\]
+Hence $L_\omega \in \Qcal_{2\omega}(\mathbf{g}_1)^\vee \cap \Qcal_{2\omega}(\mathbf{g}_2)^\vee$. Finally, multiplying~\eqref{eq:p1_1d} at $r_j$ by $w_j$ and summing gives
+\[
+  K L_\omega(x) + 1 = \sum_{j=0}^{\omega - 1} w_j (K r_j + 1) = \sum_{j=0}^{\omega - 1} w_j r_j^3 Q_\omega(r_j)^2 = -\frac{1}{W} \sum_{j=0}^{\omega - 1} \frac{Q_\omega(r_j)}{A_\omega'(r_j)} = 0,
+\]
+so $L_\omega(x) = -1/K = v_\omega$. Applying Lemma~\ref{lem:weak_duality}(b) completes the proof.
+\end{proof}
+
+\section{Main Theorem 2: Complete Two-Sided Resolution of Conjecture~3 for Problem~14}\label{sec:main2}
+
+Recall Problem~14~\cite[p.~18, 23--24]{baldi2026}: $f_{14} = -x$ on $\mathbf{g}_{14}^{(\varepsilon)} = [-x^3 - y - 3\varepsilon^2 x,\; y,\; 1 - x^2 - y^2]$.
+
+\begin{theorem}[Main Theorem~2; \id{MainTheorem2Spec}, \id{P14.lean}]\label{thm:main2}
+For every $\varepsilon \in (0, 1/2]$, let $m \coloneqq \lceil 2/\sqrt{\varepsilon} \rceil$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item $-x \in \Qcal_{4m}(\mathbf{g}_{14}^{(\varepsilon)})$, hence $\sosdeg_{\mathbf{g}_{14}^{(\varepsilon)}}(-x) \le 4m \le \frac{8}{\sqrt{\varepsilon}} + 4$.
+  \item For every $d \in \N$ with $-x \in \Qcal_d(\mathbf{g}_{14}^{(\varepsilon)})$, we have $d \ge \frac{1}{3\sqrt{\varepsilon}} + 4$; in particular $\sosdeg_{\mathbf{g}_{14}^{(\varepsilon)}}(-x) \ge \frac{1}{3\sqrt{\varepsilon}} + 4$.
+  \item First-principles BHC conditioning satisfies
+  \[
+    \bBHC = \sqrt{\frac{2 + 9\varepsilon^4 - \sqrt{4 + 81\varepsilon^8}}{2}},
+    \qquad
+    \kBHC = \sqrt{\frac{2 + 9\varepsilon^4 + \sqrt{4 + 81\varepsilon^8}}{18\varepsilon^4}}
+    \in \left[\frac{\sqrt{2}}{3}\varepsilon^{-2},\; \frac{2}{3}\varepsilon^{-2}\right].
+  \]
+  \item Consequently, $\frac{1}{3}\kBHC^{1/4} + 4 \le d$ for every valid $d$ and $4m \le 10\kBHC^{1/4} + 4$, establishing $\sosdeg_{\mathbf{g}_{14}^{(\varepsilon)}}(-x) = \Theta(\kBHC^{1/4})$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof idea.}
+For the upper bound, choosing the $y$-independent multiplier $s_1(x) = \frac{1}{3\varepsilon^2}(U_{m-1}(1+x)/m)^4$ eliminates $y$ via $s_1(x)(g_1^{(\varepsilon)} + g_2) = s_1(x)(-x^3 - 3\varepsilon^2 x)$ and leaves a univariate residual $r(x)$ of degree $\le 4m$ nonnegative on $[-1, 1]$ via a two-case trigonometric split at $m\theta \gtrless 2$, closed by Proposition~\ref{prop:lukacs}(c)(i). For the lower bound, setting $y = 0$ fixes $s_1(0) = \frac{1}{3\varepsilon^2}$ and bounds $0 \le s_1(x) \le \frac{1}{4\varepsilon^2}$ on $[-1, -\varepsilon]$; parity forces $\deg(s_1) \le d - 4$ for both even and odd $d$, and Proposition~\ref{prop:chebyshev}(b) gives $d - 4 \ge \frac{1}{3\sqrt{\varepsilon}}$.
+
+\begin{proof}
+Fix $\varepsilon \in (0, 1/2]$ and $m = \lceil 2/\sqrt{\varepsilon}\rceil$ (note $m \ge 3$ since $2/\sqrt{1/2} = 2\sqrt{2} > 2$, and $m < 2/\sqrt{\varepsilon} + 1 \implies 4m \le 8/\sqrt{\varepsilon} + 4$).
+
+\emph{Part (a): Upper bound (\id{p14\_upper\_bound}).}
+Define $s_1(x) \coloneqq \frac{1}{3\varepsilon^2}\bigl(U_{m-1}(1 + x)/m\bigr)^4 \in \Sigma^2$ of degree $4m - 4$, and set $r(x) \coloneqq -x - s_1(x)(-x^3 - 3\varepsilon^2 x)$ of degree $\le 4m - 1 \le 4m$. Notice the factorization
+\[
+  r(x) = x\left(\left(\frac{U_{m-1}(1 + x)}{m}\right)^4\left(1 + \frac{x^2}{3\varepsilon^2}\right) - 1\right).
+\]
+For $x \in [0, 1]$, Proposition~\ref{prop:chebyshev}(a) gives $U_{m-1}(1 + x) \ge m$, so both factors are nonnegative and $r(x) \ge 0$. For $x \in [-1, 0)$, write $x = -t$ with $t \in (0, 1]$, and let $\theta = \arccos(1 - t) \in (0, \pi/2]$ so that $t = 1 - \cos\theta = 2\sin^2(\theta/2)$ and $U_{m-1}(1 - t) = \frac{\sin(m\theta)}{\sin\theta}$. We show $(U_{m-1}(1-t)/m)^4(1 + t^2/(3\varepsilon^2)) \le 1$, which makes $r(-t) \ge 0$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Case A ($m\theta < 2$, \id{p14\_upper\_caseB}):} Set $u \coloneqq m\theta \in (0, 2)$ and $w \coloneqq u^2 < 4$. Using $\sin u \le u - \frac{u^3}{6} + \frac{u^5}{120} \le u(1 - \frac{2}{15}w)$ (since $u^5 < 4 u^3$) and $m\sin\theta \ge m(\theta - \frac{\theta^3}{6}) = u - \frac{u^3}{6 m^2} \ge u(1 - \frac{w}{54})$ (since $m \ge 3$), the identity $(1 - \frac{w}{9})(1 - \frac{w}{54}) - (1 - \frac{2}{15}w) = \frac{w}{270} + \frac{w^2}{486} \ge 0$ yields $0 < \frac{\sin u}{m\sin\theta} \le 1 - \frac{w}{9}$. On $w \in (0, 4)$, $(1 - \frac{w}{9})^2 \le 1 - \frac{w}{6}$ implies $(\frac{\sin u}{m\sin\theta})^4 \le (1 - \frac{w}{6})^2 \le 1 - \frac{w}{6}$. Meanwhile $t = 1 - \cos\theta \le \frac{\theta^2}{2} = \frac{w}{2m^2}$ and $3\varepsilon^2 m^4 \ge 48$ (since $m^2\varepsilon \ge 4$) give $\frac{t^2}{3\varepsilon^2} \le \frac{w^2}{192} \le \frac{w}{48}$, whence $(1 - \frac{w}{6})(1 + \frac{w}{48}) \le 1$.
+  \item \emph{Case B ($m\theta \ge 2$):} On $(0, \pi/2]$, $\sin\theta \ge \frac{2}{\pi}\theta > \frac{5}{8}\theta$ (as $\pi < 3.15$) yields $m\sin\theta > \frac{5}{4}$, so $(m\sin\theta)^4 > (\frac{25}{16})^2 > 2$. Since $\sin^4(m\theta) \le 1$, $t = 1 - \cos\theta \le 1 - \cos^2\theta = \sin^2\theta$ (hence $t^2 \le \sin^4\theta$), and $3\varepsilon^2 m^4 \ge 48$, we obtain
+  \[
+    \frac{\sin^4(m\theta)}{(m\sin\theta)^4}\left(1 + \frac{t^2}{3\varepsilon^2}\right)
+    \le \frac{1}{(m\sin\theta)^4} + \frac{\sin^4\theta}{(3\varepsilon^2 m^4)\sin^4\theta}
+    \le \frac{1}{2} + \frac{1}{48} < 1.
+  \]
+\end{itemize}
+Thus $r(x) \ge 0$ on $[-1, 1]$ with $\deg(r) \le 4m$. By Proposition~\ref{prop:lukacs}(c)(i), $r(x) \in \Qcal_{4m}([1 - x^2 - y^2]) \subseteq \Qcal_{4m}(\mathbf{g}_{14}^{(\varepsilon)})$. Since $-x = r(x) + s_1(x) g_1^{(\varepsilon)} + s_1(x) g_2$ with $\deg(s_1 g_1^{(\varepsilon)}) \le 4m - 1 \le 4m$ and $\deg(s_1 g_2) \le 4m - 3 \le 4m$, we conclude $-x \in \Qcal_{4m}(\mathbf{g}_{14}^{(\varepsilon)})$.
+
+\emph{Part (b): Parity-invariant lower bound (\id{p14\_lower\_bound}).}
+Suppose $-x = \sigma_0 + \sigma_1 g_1^{(\varepsilon)} + \sigma_2 g_2 + \sigma_3 g_3 \in \Qcal_d(\mathbf{g}_{14}^{(\varepsilon)})$. Setting $y = 0$ yields univariate SOS polynomials $s_j(x) = \sigma_j(x, 0)$ ($j = 0, 1, 3$) satisfying
+\begin{equation}\label{eq:p14_1d}
+  -x = s_0(x) + s_1(x)(-x^3 - 3\varepsilon^2 x) + s_3(x)(1 - x^2).
+\end{equation}
+Evaluating at $x = 0$ gives $0 = s_0(0) + s_3(0)$, forcing $s_0(0) = s_3(0) = 0$ and hence $s_0'(0) = s_3'(0) = 0$ (as nonnegative polynomials vanishing at $0$). Differentiating~\eqref{eq:p14_1d} at $x = 0$ therefore yields $-1 = -3\varepsilon^2 s_1(0)$, so $s_1(0) = \frac{1}{3\varepsilon^2} > 0$ (hence $s_1 \neq 0$). Let $D \coloneqq \deg(s_1)$; since $s_1 \in \Sigma^2$, $D$ is even, and $\deg(\sigma_1 g_1^{(\varepsilon)}) = \deg(\sigma_1) + 3 \le d$ gives $D + 3 \le d$. Crucially, if $d$ is \emph{odd}, then $D + 3$ is odd whereas $\deg(s_0)$ and $\deg(s_3(1 - x^2))$ are both even ($\le d - 1$); if $D + 3 = d$, then the degree-$d$ coefficient of the right-hand side of~\eqref{eq:p14_1d} would equal $-\mathrm{lc}(s_1) < 0$ while the left-hand side $-x$ has degree $1 < d$ (since $d \ge 3$), a contradiction. Hence $D + 3 \neq d$ when $d$ is odd, and $D + 3$ is odd while $d$ is even when $d$ is even; in \emph{both} parities, $D \le d - 4$ (and $d \ge 4$).
+
+For every $x \in [-1, -\varepsilon]$, $1 - x^2 \ge 0$ and $-x^3 - 3\varepsilon^2 x = (-x)(x^2 + 3\varepsilon^2) > 0$, so~\eqref{eq:p14_1d} implies
+\[
+  0 \le s_1(x) \le \frac{-x}{(-x)(x^2 + 3\varepsilon^2)} = \frac{1}{x^2 + 3\varepsilon^2} \le \frac{1}{4\varepsilon^2}.
+\]
+Define $p(x) \coloneqq 8\varepsilon^2 s_1(x) - 1$. Then $\deg(p) \le D$, $|p(x)| \le 1$ on $[-1, -\varepsilon]$, and $p(0) = \frac{8}{3} - 1 = \frac{5}{3} > \cosh\!\left(\frac{2\sqrt{2}}{3}\right)$ (verified in \id{cosh\_two\_sqrt2\_div\_three\_lt}). The normalized coordinate at $x_0 = 0$ relative to $[-1, -\varepsilon]$ is $t_0 = \frac{1 + \varepsilon}{1 - \varepsilon} = 1 + \frac{2\varepsilon}{1 - \varepsilon} \le 1 + 4\varepsilon$ (since $\varepsilon \le 1/2$). Applying Proposition~\ref{prop:chebyshev}(b) with $\delta = 4\varepsilon$ and $c = \frac{2\sqrt{2}}{3}$ gives $D \ge \frac{2\sqrt{2}/3}{\sqrt{8\varepsilon}} = \frac{1}{3\sqrt{\varepsilon}}$, whence $d \ge D + 4 \ge \frac{1}{3\sqrt{\varepsilon}} + 4$.
+
+\emph{Part (c)--(d): Exact first-principles $\kBHC$ and optimality of $a = 1/4$ (\id{p14\_bhc\_exact}, \id{mainTheorem2\_proved}).}
+On $\Scal(\mathbf{g}_{14}^{(\varepsilon)})$, $x \le 0$ because $x^3 + 3\varepsilon^2 x \le -y \le 0$, so the zero set is the singleton $Z = \{(0, 0)\}$ with $\|f_{14}\|_1 = 1$. At $(0, 0)$, $g_1^{(\varepsilon)}(0) = g_2(0) = 0$ and $g_3(0) = 1$, with $\nabla f_{14}(0) = (-1, 0)$, $\nabla g_1^{(\varepsilon)}(0) = (-3\varepsilon^2, -1)$, and $\nabla g_2(0) = (0, 1)$. Thus the unique admissible pair is $J_0 = \{1, 2\}$ with $\lambda_1 = \lambda_2 = \frac{1}{3\varepsilon^2}$. Because $J_0$ has two linearly independent constraints in $\R^2$, $\ker A_{J_0}^\top = \{0\}$ so $\bSOSC = +\infty$, while $\bSC = \frac{1}{3\varepsilon^2} \ge \frac{4}{3} > 1$ and $\bslack = 1$. For $\bLICQ = \sigma_{\min}(A_{J_0})$, the Gram matrix $A_{J_0}^\top A_{J_0} = \begin{psmallmatrix} 1 + 9\varepsilon^4 & -1 \\ -1 & 1 \end{psmallmatrix}$ has trace $2 + 9\varepsilon^4$ and determinant $9\varepsilon^4$, giving exact minimum singular value
+\[
+  \bBHC = \bLICQ = \sqrt{\frac{2 + 9\varepsilon^4 - \sqrt{4 + 81\varepsilon^8}}{2}} \in (0, 1),
+  \qquad
+  \kBHC = \sqrt{\frac{2 + 9\varepsilon^4 + \sqrt{4 + 81\varepsilon^8}}{18\varepsilon^4}}.
+\]
+On $\varepsilon \in (0, 1/2]$, elementary squaring confirms $2 - 9\varepsilon^4 < \sqrt{4 + 81\varepsilon^8} < 6 - 9\varepsilon^4$ (with exact polynomial differences $36\varepsilon^4 > 0$ and $32 - 108\varepsilon^4 > 0$), yielding $\frac{2}{9\varepsilon^4} \le \kBHC^2 \le \frac{4}{9\varepsilon^4}$, i.e., $\frac{\sqrt{2}}{3}\varepsilon^{-2} \le \kBHC \le \frac{2}{3}\varepsilon^{-2}$. Taking fourth roots and combining with (a) and (b) gives $\frac{1}{3}\kBHC^{1/4} + 4 \le d$ and $4m \le 10\kBHC^{1/4} + 4$.
+\end{proof}
+
+\section{Main Theorem 3: SOSC Families (Problems~10--11) and SC Problem~13}\label{sec:main3}
+
+Recall the scaled and unnormalized Motzkin ($P_{10}$) and Robinson ($P_{11}$) families~\cite[pp.~17--20]{baldi2026}:
+\begin{align*}
+  M_{\mathrm{sc}}^{(\varepsilon)}(x, y) &\coloneqq x^4 y^2 + x^2 y^4 - 3\varepsilon^2 x^2 y^2 + \varepsilon^6,
+  \qquad M^{(\varepsilon)}(x, y) \coloneqq \varepsilon^{-6} M_{\mathrm{sc}}^{(\varepsilon)}(x, y), \\
+  R_{\mathrm{sc}}^{(\varepsilon)}(x, y) &\coloneqq x^6 + y^6 + \varepsilon^6 - (x^4 y^2 + x^2 y^4) - \varepsilon^2(x^4 + y^4) - \varepsilon^4(x^2 + y^2) + 3\varepsilon^2 x^2 y^2, \\
+  R^{(\varepsilon)}(x, y) &\coloneqq \varepsilon^{-6} R_{\mathrm{sc}}^{(\varepsilon)}(x, y),
+\end{align*}
+paired with the three constraint sets $\mathbf{g}_{\mathrm{a}} = [1 - x^2 - y^2]$ (disk), $\mathbf{g}_{\mathrm{b}} = [1 - x^2, 1 - y^2]$ (square), and $\mathbf{g}_{\mathrm{c}} = [1 - x^2, 1 - y^2, (1 - x^2)(1 - y^2)]$ (square with product), and Problem~13~\cite[pp.~18, 22--23]{baldi2026}: $f_{13}^{(\varepsilon)}(x, y) = xy + x^3 + y^3 + \varepsilon(x + y)$ on $\mathbf{g}_{13} = [x, y, 1 - x^2 - y^2]$.
+
+\begin{theorem}[Main Theorem~3; \id{MainTheorem3Spec}]\label{thm:main3}
+\begin{enumerate}[label=(\Alph*),leftmargin=*,itemsep=2pt]
+  \item \emph{(All six SOSC families and unboundedness.)} For every $\varepsilon \in (0, 1/2]$, set $k_{M,\mathrm{a}} = \lceil 1/(\sqrt{2}\varepsilon)\rceil$, $k_{M,\mathrm{b}} = k_{R,\mathrm{a}} = \lceil 1/\varepsilon\rceil$, and $k_{R,\mathrm{b}} = \lceil \sqrt{2}/\varepsilon\rceil$. Then for both scaled and unnormalized objectives:
+  \begin{itemize}[leftmargin=*,itemsep=1pt]
+    \item $M^{(\varepsilon)}, M_{\mathrm{sc}}^{(\varepsilon)} \in \Qcal_{8 k_{M,\mathrm{a}} + 4}(\mathbf{g}_{\mathrm{a}})$ ($8 k_{M,\mathrm{a}} + 4 \le 6/\varepsilon + 12 \le 10\kappa_M^{1/4} + 12$) and $\in \Qcal_{8 k_{M,\mathrm{b}} + 4}(\mathbf{g})$ for $\mathbf{g} \in \{\mathbf{g}_{\mathrm{b}}, \mathbf{g}_{\mathrm{c}}\}$ ($8 k_{M,\mathrm{b}} + 4 \le 8/\varepsilon + 12 \le 10\kappa_M^{1/4} + 12$), with exact $\kBHC = \kappa_M(\varepsilon) \coloneqq \frac{2 + 3\varepsilon^2 + \varepsilon^6}{4\varepsilon^4}$ on all three sets.
+    \item $R^{(\varepsilon)}, R_{\mathrm{sc}}^{(\varepsilon)} \in \Qcal_{8 k_{R,\mathrm{a}} + 8}(\mathbf{g}_{\mathrm{a}})$ ($8 k_{R,\mathrm{a}} + 8 \le 8/\varepsilon + 16 \le 10\kappa_R^{1/4} + 16$) and $\in \Qcal_{8 k_{R,\mathrm{b}} + 8}(\mathbf{g})$ for $\mathbf{g} \in \{\mathbf{g}_{\mathrm{b}}, \mathbf{g}_{\mathrm{c}}\}$ ($8 k_{R,\mathrm{b}} + 8 \le 8\sqrt{2}/\varepsilon + 16$, yielding both $\le 12/\varepsilon + 16$ and $\le 10\kappa_R^{1/4} + 16$), with exact $\kBHC = \kappa_R(\varepsilon) \coloneqq \frac{4 + 5\varepsilon^2 + 2\varepsilon^4 + \varepsilon^6}{2\varepsilon^4}$ on all three sets.
+    \item For every $d \in \N$ and every $\mathbf{g} \in \{\mathbf{g}_{\mathrm{a}}, \mathbf{g}_{\mathrm{b}}, \mathbf{g}_{\mathrm{c}}\}$, there exist $\varepsilon_1, \varepsilon_2 \in (0, 1/2]$ with $M^{(\varepsilon_1)} \notin \Qcal_d(\mathbf{g})$ and $R^{(\varepsilon_2)} \notin \Qcal_d(\mathbf{g})$.
+  \end{itemize}
+  \item \emph{(Problem~13 SC zero-logarithm bound.)} For every $\varepsilon \in (0, 1]$, setting $m \coloneqq \max(3, \lceil 3/(4\sqrt{\varepsilon})\rceil)$, we have $f_{13}^{(\varepsilon)} \in \Qcal_{4m}(\mathbf{g}_{13})$ with $4m \le \frac{3}{\sqrt{\varepsilon}} + 12 \le 2\sqrt{\kBHC} + 12$ and exact $\bBHC = \frac{\varepsilon}{3 + 2\varepsilon}$, $\kBHC = \frac{3 + 2\varepsilon}{\varepsilon}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of Part~(A)]
+\emph{Step 1: All-$k$ trigonometric bound} (\id{motzkin\_all\_k\_trig\_ineq}).
+For every integer $k \ge 1$, there exists a polynomial $Q_k \in \R[X]$ of degree $\le k$ satisfying $\sin\varphi \cdot Q_k(\sin^2\varphi) = \sin((2k+1)\varphi)$ (\id{chebSinPoly}, obtained from $T_{2k+1}(\sin\varphi) = (-1)^k \sin((2k+1)\varphi)$). Let $\alpha_k \coloneqq \frac{\pi}{2(2k+1)} \le \alpha_1 \coloneqq \frac{\pi}{6}$ and $s_0 \coloneqq \sin^2\alpha_k$. We prove that for all $\varphi \in (0, \pi/2]$ with $t \coloneqq \sin^2\varphi / s_0 \le 3/2$,
+\begin{equation}\label{eq:all_k_trig}
+  t^2 (3 - 2t) \le \sin^4((2k + 1)\varphi).
+\end{equation}
+Set $y \coloneqq \varphi / \alpha_k > 0$, $u_1 \coloneqq \sin^2(y\alpha_1)$, and $t_1 \coloneqq 4u_1 = (\sin(y\alpha_1)/\sin\alpha_1)^2$. Since $3(y\alpha_1) = (2k+1)\varphi$, the base case $k = 1$ holds identically by the exact sum-of-squares polynomial identity
+\begin{equation}\label{eq:k1_sos}
+  \sin^4(3y\alpha_1) - t_1^2(3 - 2t_1) = u_1^2(3 - 4u_1)^4 - 16u_1^2(3 - 8u_1) = u_1^2(4u_1 - 1)^2\bigl((4u_1 - 5)^2 + 8\bigr) \ge 0.
+\end{equation}
+Let $h(t) \coloneqq t^2(3 - 2t)$, which is increasing on $[0, 1]$ and decreasing on $[1, \infty)$. If $y \le 1$, Proposition~\ref{prop:chebyshev}(c) gives $0 \le t \le t_1 \le 1$, so $h(t) \le h(t_1) \le \sin^4(3y\alpha_1)$. If $y > 1$, then $t \le 3/2$ forces $y\alpha_1 \le \pi/2$ (otherwise $y > 3$ would force $\sin(y\alpha_k)/\sin\alpha_k \ge \sin(3\alpha_k)/\sin\alpha_k > \sqrt{3/2}$), so Proposition~\ref{prop:chebyshev}(c) yields $1 \le t_1 \le t$, hence again $h(t) \le h(t_1) \le \sin^4(3y\alpha_1)$, proving~\eqref{eq:all_k_trig}.
+
+\emph{Step 2: Disk certificates for $(P_{10\mathrm{a}})$ and $(P_{11\mathrm{a}})$ (\id{motzkin\_disk\_upper}, \id{robinson\_disk\_upper}).}
+Set $c \coloneqq \varepsilon^2 > 0$ and $r \coloneqq x^2 + y^2$. For Motzkin, choose $k \ge 1$ with $s_0 = \sin^2\alpha_k \le 2c$ (which holds for $k = k_{M,\mathrm{a}}$ since $\frac{\pi}{2(2k+1)} < \frac{1}{k} \le \sqrt{2}\varepsilon$), set $\lambda \coloneqq s_0 / (2c) \in (0, 1]$, and define
+\[
+  B_M(r) \coloneqq c^3 \lambda^2 Q_k(\lambda r)^4, \qquad
+  C_M(r) \coloneqq r - 3c + 4 B_M(r), \qquad
+  E_M(r) \coloneqq c^3 - r^2 B_M(r).
+\]
+Using $(x^2 - y^2)^2 + 4x^2 y^2 = (x^2 + y^2)^2 = r^2$, we have the exact identity
+\[
+  M_{\mathrm{sc}}^{(\varepsilon)}(x, y) = (xy)^2 C_M(r) + (x^2 - y^2)^2 B_M(r) + E_M(r).
+\]
+On $r \in [0, 1]$, setting $u = \lambda r = \sin^2\varphi \in [0, 1]$ gives $r^2 B_M(r) = c^3 \sin^4((2k+1)\varphi) \le c^3$, so $E_M(r) \ge 0$; for $C_M(r)$, if $t \coloneqq r/(2c) \ge 3/2$ then $r \ge 3c$ so $C_M(r) \ge 0$, while if $0 < t < 3/2$ then $t^2 C_M(r) = c\bigl(\sin^4((2k+1)\varphi) - t^2(3 - 2t)\bigr) \ge 0$ by~\eqref{eq:all_k_trig}. Since $\deg(C_M) \le 4k$, $\deg(E_M) \le 4k + 2$, and $B_M \in \Sigma^2$, Proposition~\ref{prop:lukacs}(c)(ii) places all three summands in $\Qcal_{8k+4}(\mathbf{g}_{\mathrm{a}})$.
+
+For Robinson, choose $k \ge 1$ with $s_0 \le c$ (satisfied by $k = k_{R,\mathrm{a}}$), set $\lambda \coloneqq s_0 / c \in (0, 1]$, and define
+\[
+  B_R(r) \coloneqq \frac{c}{4}\lambda^2(r - 2c)^2 Q_k(\lambda r)^4, \qquad
+  D_R(r) \coloneqq r - \frac{5}{4}c + B_R(r), \qquad
+  E_R(r) \coloneqq \frac{c}{4}(r - 2c)^2 - r^2 B_R(r).
+\]
+Direct expansion verifies the exact identity
+\[
+  R_{\mathrm{sc}}^{(\varepsilon)}(x, y) = (x^2 - y^2)^2 D_R(r) + (2xy)^2 B_R(r) + E_R(r).
+\]
+On $r \in [0, 1]$, $E_R(r) = \frac{c}{4}(r - 2c)^2(1 - \sin^4((2k+1)\varphi)) \ge 0$. For $D_R(r)$, let $t = r/c$: if $t \ge 5/4$ then $D_R(r) \ge 0$; if $0 < t < 5/4$, then $t^2 D_R(r) = \frac{c}{4}\bigl((2-t)^2 \sin^4((2k+1)\varphi) - t^2(5 - 4t)\bigr) \ge 0$ by~\eqref{eq:all_k_trig} combined with the one-line algebraic reduction
+\begin{equation}\label{eq:rob_red}
+  (5 - 4t) - (3 - 2t)(2 - t)^2 = (t - 1)^2 (2t - 7) \le 0 \qquad (t \in [0, 5/4]).
+\end{equation}
+Since $\deg(D_R) \le 4k + 2$ and $\deg(E_R) \le 4k + 4$, Proposition~\ref{prop:lukacs}(c)(ii) places all three summands in $\Qcal_{8k+8}(\mathbf{g}_{\mathrm{a}})$.
+
+\emph{Step 3: Disk-to-square lift and exact BHC conditioning (\id{disk\_to\_square\_scale\_lift}, \id{motzkin\_bhc\_exact}, \id{robinson\_bhc\_exact}).}
+Under the rescaling $(x, y) \mapsto (x/\sqrt{2}, y/\sqrt{2})$, the disk generator maps to $1 - \frac{x^2 + y^2}{2} = \frac{1}{2}(1 - x^2) + \frac{1}{2}(1 - y^2) \in \Qcal_2(\mathbf{g}_{\mathrm{b}}) \subseteq \Qcal_2(\mathbf{g}_{\mathrm{c}})$ without increasing total degree. Replacing $\varepsilon$ by $\varepsilon/\sqrt{2}$ in Step~2 immediately gives $(P_{10\mathrm{b}, \mathrm{c}})$ at degree $8 k_{M,\mathrm{b}} + 4$ and $(P_{11\mathrm{b}, \mathrm{c}})$ at degree $8 k_{R,\mathrm{b}} + 8$. For $\varepsilon \in (0, 1/2]$, every zero of $M_{\mathrm{sc}}^{(\varepsilon)}$ (the four interior points $(\pm\varepsilon, \pm\varepsilon)$) and $R_{\mathrm{sc}}^{(\varepsilon)}$ (the eight interior points $(\pm\varepsilon, \pm\varepsilon), (\pm\varepsilon, 0), (0, \pm\varepsilon)$) lies strictly inside the disk and square, so $J = \emptyset$ is the unique admissible subset, $\bLICQ = \bSC = +\infty$, and evaluating the exact Hessian minimum eigenvalue divided by $\|f\|_1$ gives $\bSOSC = \frac{4\varepsilon^4}{2 + 3\varepsilon^2 + \varepsilon^6} < \bslack$ (Motzkin) and $\bSOSC = \frac{2\varepsilon^4}{4 + 5\varepsilon^2 + 2\varepsilon^4 + \varepsilon^6} < \bslack$ (Robinson), matching $\kappa_M(\varepsilon)$ and $\kappa_R(\varepsilon)$ verbatim.
+
+\emph{Step 4: Rigorous unboundedness via Gram compactness (\id{mainTheorem3A\_proved}).}
+Suppose for contradiction that for a fixed $d \in \N$ and $\mathbf{g} \in \{\mathbf{g}_{\mathrm{a}}, \mathbf{g}_{\mathrm{b}}, \mathbf{g}_{\mathrm{c}}\}$, $F^{(\varepsilon)} \in \Qcal_d(\mathbf{g})$ holds for all $\varepsilon \in (0, 1/2]$ (with $F \in \{M, R\}$). Choose $\varepsilon_n = 1/(2(n + 2)) \to 0^+$ and rescale $(x, y) = (\varepsilon_n X, \varepsilon_n Y)$ on the box $B \coloneqq [-1/2, 1/2]^2$. Since every $g_i(\varepsilon_n X, \varepsilon_n Y) \to 1$ uniformly on $B$, the rescaled free and multiplier SOS polynomials $\sigma_0^{(n)}, \sigma_i^{(n)}$ satisfy a uniform pointwise bound $\le 2M$ on $B$ (where $M = \sup_B F$) with degrees $\le 2k$ ($k = \lfloor d/2 \rfloor$). Let $\mathcal{G} = \{\mathrm{pt}(\alpha)\}_{\alpha \in \{0,\dots,k\}^2} \subset B$ be a $(k+1) \times (k+1)$ unisolvent tensor grid with Lagrange basis $\{\ell_\alpha\}$. For each summand $q^2$ in $\sigma_0^{(n)} + \sum_i \sigma_i^{(n)}$, expanding $q = \sum_\alpha q(\mathrm{pt}(\alpha))\ell_\alpha$ represents $\sigma_0^{(n)} + \sum_i \sigma_i^{(n)} = \sum_{\alpha,\beta} G_{\alpha,\beta}^{(n)} \ell_\alpha \ell_\beta$ via symmetric PSD Gram matrices with $|G_{\alpha,\beta}^{(n)}| \le 2M$ by Cauchy--Schwarz. By compactness of $[-2M, 2M]^{(k+1)^4}$, a subsequence $G^{(\psi(n))}$ converges entrywise to a symmetric PSD matrix $G$, yielding $F = \sum_{\alpha,\beta} G_{\alpha,\beta}\ell_\alpha \ell_\beta \in \Sigma^2$ (as $G \succeq 0$ decomposes into a finite sum of rank-1 squares). This contradicts $M \notin \Sigma^2$ (any representation $M = \sum q_j^2$ forces every $q_j$ to have Newton-polytope support inside $\{(2,1), (1,2), (1,1), (0,0)\}$, making the $[x^2 y^2]$ coefficient equal to $\sum_j c_{j,(1,1)}^2 \ge 0$ versus $-3$) and $R \notin \Sigma^2$ (every $q_j$ of degree $\le 3$ vanishes at the $8$ zeros $(\pm 1, \pm 1), (\pm 1, 0), (0, \pm 1)$, and univariate cubic interpolation along $x = 0, \pm 1$ and $y = 0, \pm 1$ forces $q_j(0, 0) = 0$, contradicting $R(0, 0) = 1$).
+\end{proof}
+
+\begin{proof}[Proof of Part~(B) (\id{p13\_upper\_bound}, \id{p13\_bhc\_exact})]
+Fix $\varepsilon \in (0, 1]$, set $m = \max(3, \lceil 3/(4\sqrt{\varepsilon})\rceil)$ (so $m \ge 3$ and $m^2\varepsilon \ge 9/16$), $a \coloneqq 16\varepsilon$, $u \coloneqq x + y$, $v \coloneqq x - y$, and
+\[
+  P(u) \coloneqq U_{m-1}\!\left(1 - \frac{u}{2}\right),
+  \qquad
+  W(u) \coloneqq \frac{P(u)^4}{a\, P(-a)^4}.
+\]
+By Proposition~\ref{prop:chebyshev}(a) at $1 + 8\varepsilon = 1 - (-a)/2$, using $m \ge 3$ and $m^2\varepsilon \ge 9/16$,
+\[
+  P(-a) = U_{m-1}(1 + 8\varepsilon) \ge m + \frac{m(m^2 - 1)}{3}(8\varepsilon)
+  \ge m\left(1 + \frac{8}{9} \cdot \frac{8}{3} \cdot \frac{9}{16}\right) = \frac{7}{3} m.
+\]
+Since $W(-a) = 1/a$, the polynomial $1 + u W(u)$ vanishes at $u = -a$, so $S(u) \coloneqq \frac{1 + u W(u)}{a + u}$ is a polynomial of degree $\le 4m - 4$. Moreover $S(u) \ge 0$ on all of $\R$: for $u > -a$ this is immediate from $u W(u) \ge -a W(-a) = -1$ when $u \in (-a, 0]$ (as $P$ is strictly increasing on $[1, \infty)$ so $P(u) \le P(-a)$) and $u W(u) \ge 0$ when $u \ge 0$; for $u < -a$, $P(u) > P(-a)$ gives $1 + u W(u) < 1 - a W(-a) = 0$ and $a + u < 0$, so $S(u) > 0$. By Proposition~\ref{prop:lukacs}(a), $S \in \Sigma^2$.
+
+Likewise, $Q_{\mathrm{br}}(u) \coloneqq \varepsilon + 4\varepsilon u + \frac{u^2}{4} - \left(4\varepsilon + \frac{u}{2}\right)^2 W(u)$ vanishes at $u = -a$ (since $Q_{\mathrm{br}}(-16\varepsilon) = \varepsilon - 64\varepsilon^2 + 64\varepsilon^2 - (-4\varepsilon)^2/(16\varepsilon) = 0$), so $H_0(u) \coloneqq \frac{Q_{\mathrm{br}}(u)}{a + u}$ is a polynomial of degree $\le 4m - 3$ and $H(u) \coloneqq u^2 H_0(u)$ has degree $\le 4m - 1$. Direct expansion (multiplying both sides by $a + u$) verifies the exact bivariate identity
+\begin{equation}\label{eq:p13_id}
+  f_{13}^{(\varepsilon)}(x, y)
+  = S(u)\bigl[x(y + 4\varepsilon)^2 + y(x + 4\varepsilon)^2\bigr]
+  + \frac{v^2}{4}(x + y)\bigl(3 + W(u)\bigr) + H(u).
+\end{equation}
+On $u \in [0, \sqrt{2}]$, writing $1 - u/2 = \cos\theta$ ($\theta \in [0, \pi/2]$) gives $u = 2(1 - \cos\theta) \le 2\sin^2\theta$, so simultaneously $|P(u)| \le m$ and $|P(u)| = \frac{|\sin(m\theta)|}{\sin\theta} \le \sqrt{2/u}$. Using $P(-a) \ge \frac{7}{3}m$ and $m^2 \varepsilon \ge 9/16$ gives
+\[
+  16\varepsilon^2 W(u) \le \frac{\varepsilon m^4}{(7/3)^4 m^4} = \frac{81}{2401}\varepsilon,
+  \qquad
+  \frac{u^2}{4} W(u) \le \frac{u^2}{4} \cdot \frac{4/u^2}{16\varepsilon (7/3)^4 m^4}
+  = \frac{81}{16 \cdot 2401\, \varepsilon m^4} \le \frac{16}{2401}\varepsilon.
+\]
+Hence by $(A + B)^2 \le 2(A^2 + B^2)$,
+\[
+  \left(4\varepsilon + \frac{u}{2}\right)^2 W(u) \le 2\left(16\varepsilon^2 + \frac{u^2}{4}\right) W(u) \le \frac{194}{2401}\varepsilon < \varepsilon,
+\]
+proving $Q_{\mathrm{br}}(u) > 0$ and thus $H(u) \ge 0$ on $[0, \sqrt{2}]$. By Proposition~\ref{prop:lukacs}(c)(iii), $H(x + y) \in \Qcal_{4m}(\mathbf{g}_{13})$, and the remaining terms in~\eqref{eq:p13_id} lie in $\Qcal_{4m}(\mathbf{g}_{13})$ since $\deg(S) \le 4m - 4$ and $\deg(W) \le 4m - 4$. Finally, $Z(f_{13}^{(\varepsilon)}; \mathbf{g}_{13}) = \{(0, 0)\}$ with $\|f_{13}^{(\varepsilon)}\|_1 = 3 + 2\varepsilon$, unique active set $J_0 = \{1, 2\}$ ($\nabla g_1 = (1, 0), \nabla g_2 = (0, 1)$, $\lambda_1 = \lambda_2 = \varepsilon$), giving $\bLICQ = \bslack = 1$, $\bSOSC = +\infty$, and $\bBHC = \bSC = \frac{\varepsilon}{3 + 2\varepsilon}$, i.e., $\kBHC = \frac{3 + 2\varepsilon}{\varepsilon}$ and $4m \le \frac{3}{\sqrt{\varepsilon}} + 12 \le 2\sqrt{\kBHC} + 12$.
+\end{proof}
+
+\section{Main Theorem 4: Problem~12 Lower Bound and Transverse Intersections (Problems~5 and~6)}\label{sec:main4}
+
+Recall Problem~12~\cite[pp.~18, 21]{baldi2026} ($f_{12}^{(\varepsilon)} = y - 3\varepsilon^2 x + 2\varepsilon^3$ on $\mathbf{g}_{12} = [y - x^3,\, x + 1,\, y,\, 1 - y]$) and Problems~5 and~6~\cite[pp.~12--13]{baldi2026}:
+\begin{align*}
+  (P_5):\quad & f_5 = (1 - x)(1 - y), \qquad \mathbf{g}_5 = [1 - x,\, 1 + x,\, 1 - y,\, 1 + y], \\
+  (P_6):\quad & f_6 = (1 - x^2)(1 - y^2), \qquad \mathbf{g}_6 = [1 - x^2,\, 1 - y^2],
+\end{align*}
+with conjectured closed forms ($\beta \coloneqq \sqrt{2} - 1$, $\alpha \coloneqq 2\beta$):
+\begin{align*}
+  \mathrm{Eq.\,(9)}(\omega) &= -\frac{\beta^4}{(\omega - 1)^2\bigl((\omega - 1)^2 - \beta^2\bigr)}, \\
+  \mathrm{Eq.\,(10)}(\omega) &= -\frac{\alpha^4 / 4}{(\omega - c)^2\bigl((\omega - c)^2 - \alpha^2\bigr)}
+  \qquad \bigl(c = 1 \text{ for odd }\omega;\; c = \alpha \text{ for even }\omega\bigr).
+\end{align*}
+
+\begin{theorem}[Main Theorem~4; \id{MainTheorem4Spec}]\label{thm:main4}
+\begin{enumerate}[label=(\Alph*),leftmargin=*,itemsep=2pt]
+  \item \emph{(Netzer Problem~12.)} For all $\varepsilon \in (0, 1/2]$, $\bBHC(f_{12}^{(\varepsilon)}; \mathbf{g}_{12}) = \varepsilon^3$ and $\kBHC = \varepsilon^{-3}$. For all $\varepsilon \in (0, 1/6]$ and every $d \in \N$ with $f_{12}^{(\varepsilon)} \in \Qcal_d(\mathbf{g}_{12})$,
+  \[
+    d \;\ge\; \frac{1}{2\sqrt{2}\sqrt{\varepsilon}} + 3,
+    \qquad
+    \kBHC \;\le\; 512\,(d - 3)^6.
+  \]
+  \item \emph{(Transverse intersections $(P_5)$ and $(P_6)$.)}
+  \begin{enumerate}[label=(\roman*),itemsep=1pt]
+    \item For every $k \ge 2$ and $\vartheta \in \R$, $f_5 - \vartheta \in \Qcal_{2k}^0(\mathbf{g}_5)$ implies $f_6 - \vartheta/4 \in \Qcal_{2(2k - 1)}(\mathbf{g}_6)$.
+    \item Problem~5 at $\omega = 2$ satisfies $f_5 - v_5 \in \Qcal_4^0(\mathbf{g}_5)$ and has exact relaxation value $v_5 = -\frac{5\sqrt{2} - 7}{2} = \mathrm{Eq.\,(9)}(2)$; Problem~6 at $\omega = 3$ has exact relaxation value $v_6 = -\frac{5\sqrt{2} - 7}{8} = \mathrm{Eq.\,(10)}_{\mathrm{odd}}(3)$.
+    \item At even order $\omega = 4$, there exists an explicit rational dual $L_{6,4} \in \Qcal_8(\mathbf{g}_6)^\vee$ with $L_{6,4}(1) = 1$ and $L_{6,4}(f_6) = -\frac{210177}{142281685}$, certifying strict separation
+    \[
+      \fsos[,4]^{(P_6)} \;\le\; \fmom[,4]^{(P_6)} \;\le\; -\frac{210177}{142281685} \;<\; \frac{-26 + 17\sqrt{2}}{1568} = \mathrm{Eq.\,(10)}_{\mathrm{even}}(4),
+    \]
+    confirming Baldi and Ko\v{c}vara's empirical caveat~\cite[p.~13]{baldi2026} that the even branch of Eq.~(10) matches only for $\omega \ge 8$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of Part~(A) (\id{p12\_lower\_bound}, \id{p12\_bhc\_exact})]
+On $\Scal(\mathbf{g}_{12})$, if $x \le 0$ then $y \ge 0$ gives $f_{12}^{(\varepsilon)}(x, y) = y + 3\varepsilon^2(-x) + 2\varepsilon^3 \ge 2\varepsilon^3 > 0$; if $x > 0$ then $f_{12}^{(\varepsilon)}(x, y) = (y - x^3) + (x - \varepsilon)^2(x + 2\varepsilon) \ge 0$ with equality if and only if $x = \varepsilon$ and $y = \varepsilon^3$. Hence $Z = \{(\varepsilon, \varepsilon^3)\}$. At $(\varepsilon, \varepsilon^3)$, only $g_1 = y - x^3$ is active, with $\nabla g_1 = (-3\varepsilon^2, 1) = \nabla f_{12}^{(\varepsilon)}$ ($\lambda_1 = 1$), $\bLICQ = \sqrt{1 + 9\varepsilon^4} > 1$, $\bSC = \frac{1}{1 + 3\varepsilon^2 + 2\varepsilon^3}$, $\bSOSC = \frac{6\varepsilon}{(1 + 9\varepsilon^4)(1 + 3\varepsilon^2 + 2\varepsilon^3)}$, and $\bslack = \min(\varepsilon + 1, \varepsilon^3, 1 - \varepsilon^3) = \varepsilon^3$ for $\varepsilon \in (0, 1/2]$. Comparing against $\bSC$ and $\bSOSC$ shows $\bBHC = \bslack = \varepsilon^3$, hence $\kBHC = \varepsilon^{-3}$.
+
+Now let $\varepsilon \in (0, 1/6]$ and suppose $f_{12}^{(\varepsilon)} = \sigma_0 + \sum_{i=1}^4 \sigma_i g_i \in \Qcal_d(\mathbf{g}_{12})$. Setting $y = 0$ gives univariate SOS polynomials $s_0'(x) = \sigma_0(x,0) + \sigma_4(x,0)$, $s_1(x) = \sigma_1(x,0)$, $s_2(x) = \sigma_2(x,0)$ satisfying
+\[
+  -3\varepsilon^2 x + 2\varepsilon^3 = s_0'(x) + s_1(x)(-x^3) + s_2(x)(x + 1).
+\]
+At $x = \varepsilon$, the left-hand side equals $-\varepsilon^3$ while $s_0'(\varepsilon), s_2(\varepsilon)(\varepsilon + 1) \ge 0$, forcing $s_1(\varepsilon) \ge 1$ (so $\sigma_1 \neq 0$ and $\deg(s_1) \le \deg(\sigma_1) \le d - 3$). On $[-1, -3\varepsilon]$, $-x^3 > 0$ and $x + 1 \ge 0$, so
+\[
+  0 \le s_1(x) \le \frac{-3\varepsilon^2 x + 2\varepsilon^3}{-x^3} = \frac{3\varepsilon^2}{x^2} + \frac{2\varepsilon^3}{(-x)^3} \le \frac{3\varepsilon^2}{9\varepsilon^2} + \frac{2\varepsilon^3}{27\varepsilon^3} = \frac{11}{27}.
+\]
+Setting $p(x) \coloneqq \frac{54}{11} s_1(x) - 1$, we have $\deg(p) \le d - 3$, $|p(x)| \le 1$ on $[-1, -3\varepsilon]$, and $p(\varepsilon) \ge \frac{43}{11} > \cosh(2)$ (verified rationally in \id{cosh\_two\_lt}). The normalized coordinate of $x_0 = \varepsilon$ relative to $[-1, -3\varepsilon]$ is $1 + \frac{8\varepsilon}{1 - 3\varepsilon} \le 1 + 16\varepsilon$ (since $\varepsilon \le 1/6$). Proposition~\ref{prop:chebyshev}(b) with $\delta = 16\varepsilon$ and $c = 2$ gives $d - 3 \ge \frac{2}{\sqrt{32\varepsilon}} = \frac{1}{2\sqrt{2}\sqrt{\varepsilon}}$, whence $\kBHC = \varepsilon^{-3} \le 512(d - 3)^6$.
+\end{proof}
+
+\begin{proof}[Proof of Part~(B)]
+\emph{(i) All-$k$ structural lift (\id{p5\_to\_p6\_lift}).}
+Given $f_5 - \vartheta = \sum_{i=1}^4 \sigma_i g_{5,i} \in \Qcal_{2k}^0(\mathbf{g}_5)$, each multiplier has $\deg(\sigma_i) \le 2k - 1$; because $\sigma_i \in \Sigma^2$ has even total degree, $\deg(\sigma_i) \le 2k - 2$. Apply the algebra endomorphism $\Phi(x', y') = (2x^2 - 1, 2y^2 - 1)$ (which at most doubles total degree). Under $\Phi$, $1 - x' = 2(1 - x^2)$, $1 + x' = 2x^2$, $1 - y' = 2(1 - y^2)$, $1 + y' = 2y^2$, and $f_5 \circ \Phi = 4 f_6$. Dividing by $4$ gives
+\[
+  f_6 - \frac{\vartheta}{4}
+  = \frac{1}{2}\Bigl(x^2 \Phi(\sigma_2) + y^2 \Phi(\sigma_4)\Bigr)
+  + \frac{1}{2}\Phi(\sigma_1)(1 - x^2)
+  + \frac{1}{2}\Phi(\sigma_3)(1 - y^2) \in \Qcal_{4k - 2}(\mathbf{g}_6),
+\]
+since $\deg(\Phi(\sigma_i)) \le 2(2k - 2) = 4k - 4$, so every term has total degree $\le 4k - 2 = 2(2k - 1)$.
+
+\emph{(ii) Exact $\Q(\sqrt{2})$ base-order certifications.}
+Let $s_2 \coloneqq \sqrt{2}$, $c \coloneqq (s_2 - 1)/8 > 0$, $p_1(x, y) \coloneqq 3 + x - (1 + s_2)y$, $p_2(x, y) \coloneqq 1 - x - (s_2 - 1)y$, $p_1^*(x, y) = p_1(y, x)$, and $p_2^*(x, y) = p_2(y, x)$. Direct algebraic expansion confirms the exact $\Qcal_4^0(\mathbf{g}_5)$ primal identity
+\[
+  (1 - x)(1 - y) + \frac{5\sqrt{2} - 7}{2}
+  = c\,p_1^2(1 - x) + c\,p_2^2(1 + x) + c\,(p_1^*)^2(1 - y) + c\,(p_2^*)^2(1 + y),
+\]
+and algebraic simplification gives $-\frac{5\sqrt{2} - 7}{2} = \mathrm{Eq.\,(9)}(2)$. By~(i) at $k = 2$, this immediately lifts to $f_6 - (-\frac{5\sqrt{2} - 7}{8}) \in \Qcal_6(\mathbf{g}_6)$ with $-\frac{5\sqrt{2} - 7}{8} = \mathrm{Eq.\,(10)}_{\mathrm{odd}}(3)$.
+
+For the matching dual on $(P_5)$ at $\omega = 2$, define the symmetric linear functional $L_5$ on polynomials of degree $\le 4$ by the nine exact $\Q(\sqrt{2})$ moments in Table~\ref{tab:moments} (left). Then $L_5(1) = 1$ and $L_5(f_5) = 1 - 2 m_{10} + m_{11} = -\frac{5\sqrt{2} - 7}{2}$. Exact $LDL^\top$ (Sylvester minor) checks confirm that the $6 \times 6$ moment matrix $M_2$ and all four $3 \times 3$ localizing matrices $M_1(1 \pm x), M_1(1 \pm y)$ are PSD (\id{L5Dual\_dualCone\_and\_vals}), proving $L_5 \in \Qcal_4(\mathbf{g}_5)^\vee$. For $(P_6)$ at $\omega = 3$, pulling $L_5$ back along the even-parity substitution $(x^2, y^2) \mapsto (\frac{1+x'}{2}, \frac{1+y'}{2})$ (killing all odd-degree monomials in $x$ or $y$) yields a dual functional $L_6 \in \Qcal_6(\mathbf{g}_6)^\vee$ whose 12 parity blocks ($4$ parities $\times$ $\{M_3, M_2(1 - x^2), M_2(1 - y^2)\}$) are all verified PSD via exact $\Q(\sqrt{2})$ $LDL^\top$ with $L_6(1) = 1$ and $L_6(f_6) = -\frac{5\sqrt{2} - 7}{8}$ (\id{p6\_omega3\_exact}). Lemma~\ref{lem:weak_duality}(b) establishes exact relaxation values for both base orders.
+
+\begin{table}[t]
+\centering
+\caption{Exact dual moment tables for Theorem~\ref{thm:main4}(B): symmetric moments $m_{ab} = m_{ba}$ ($a \ge b$) for $(P_5)$ at $\omega = 2$ (in $\Q(\sqrt{2})$, all 5 moment/localizing blocks PSD) and $(P_6)$ at even $\omega = 4$ (even-parity rational moments, all 12 parity blocks strictly PD).}
+\label{tab:moments}
+\scriptsize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lc@{\qquad\qquad}lc@{}}
+\toprule
+\multicolumn{2}{c}{$(P_5)$, $\omega = 2$ ($\Q(\sqrt{2})$ exact dual $L_5$)} & \multicolumn{2}{c}{$(P_6)$, even $\omega = 4$ (rational strictly-PD dual $L_{6,4}$)} \\
+\cmidrule(r){1-2}\cmidrule(l){3-4}
+$(a, b)$ & $m_{ab}^{(5)}$ & $(a, b)$ & $m_{ab}^{(6,4)}$ \\
+\midrule
+$(0, 0)$ & $1$ & $(0, 0)$ & $1$ \\
+$(1, 0)$ & $(3\sqrt{2} - 2)/4$ & $(2, 0)$ & $14037 / 16646$ \\
+$(2, 0)$ & $(10 - 5\sqrt{2})/4$ & $(2, 2)$ & $11711 / 17095$ \\
+$(1, 1)$ & $(3 - 2\sqrt{2})/2$ & $(4, 0)$ & $404 / 517$ \\
+$(3, 0)$ & $(7\sqrt{2} - 9)/2$ & $(4, 2)$ & $8147 / 13117$ \\
+$(2, 1)$ & $(9\sqrt{2} - 12)/4$ & $(4, 4)$ & $9283 / 16737$ \\
+$(4, 0)$ & $3$ & $(6, 0)$ & $11353 / 15300$ \\
+$(3, 1)$ & $0$ & $(6, 2)$ & $9475 / 16354$ \\
+$(2, 2)$ & $1$ & $(8, 0)$ & $10368 / 14525$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{(iii) Exact rational separation at even $\omega = 4$ on $(P_6)$.}
+Define the even-parity symmetric functional $L_{6,4}$ on polynomials of degree $\le 8$ by setting $L_{6,4}(x^a y^b) = 0$ whenever $a$ or $b$ is odd, and using the nine rational moments in Table~\ref{tab:moments} (right) when $a, b$ are even. By parity symmetry, the moment matrix $M_4$ and localizing matrices $M_3(1 - x^2), M_3(1 - y^2)$ decompose into $12$ blocks of sizes at most $6 \times 6$; exact rational $LDL^\top$ verification (\id{p6\_omega4\_separation}) confirms that every pivot of all $12$ blocks is strictly positive, so $L_{6,4} \in \Qcal_8(\mathbf{g}_6)^\vee$ with $L_{6,4}(1) = 1$ and
+\[
+  L_{6,4}(f_6) = 1 - 2\cdot\frac{14037}{16646} + \frac{11711}{17095} = -\frac{210177}{142281685}.
+\]
+Meanwhile, rationalizing the denominator of $\mathrm{Eq.\,(10)}_{\mathrm{even}}(4)$ yields $\frac{-26 + 17\sqrt{2}}{1568}$. Letting $\Delta \coloneqq \frac{-26 + 17\sqrt{2}}{1568} - \left(-\frac{210177}{142281685}\right) = A + B\sqrt{2}$ with $A = -\frac{240697591}{15935548720} < 0$ and $B = \frac{17}{1568} > 0$, exact integer arithmetic confirms $2B^2 > A^2$, hence $\Delta > 0$. Combining with Lemma~\ref{lem:weak_duality}(b) gives $\fsos[,4]^{(P_6)} \le \fmom[,4]^{(P_6)} \le -\frac{210177}{142281685} < \mathrm{Eq.\,(10)}_{\mathrm{even}}(4)$.
+\end{proof}
+
+\section{Formal Verification Architecture, Transparency, and Open Boundaries}\label{sec:verification}
+
+\subsection{Lean~4.36.0 + Mathlib4 formalization and independent audits}\label{subsec:lean}
+
+Every definition and theorem in Sections~\ref{sec:prelim}--\ref{sec:main4} is machine-checked in Lean~4.36.0~\cite{demoura2021} against pinned Mathlib4~\cite{mathlib2020} (\id{v4.36.0}, commit \id{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}) in the standalone repository \url{https://github.com/kpcpark/putinar-degree-bounds}:
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Proof-free human audit surface (\id{PutinarDegree/Statement.lean} \& \id{REVIEW\_GUIDE.md}):} All mathematical definitions (including first-principles BHC conditioning) and all five top-level \id{: Prop} specifications plus their master conjunction \id{PutinarDegreeHeadlineSpec} are isolated in the single proof-free file \id{PutinarDegree/Statement.lean} (509 lines, 5 explicit \id{Mathlib.*} imports, 0 local imports, 0 user theorems), mapped one-to-one against~\cite{baldi2026} in \id{REVIEW\_GUIDE.md}.
+  \item \textbf{Modular zero-sorry proof library:} The downstream proof comprises 11 strictly acyclic modules plus \id{Statement.lean} (12 declaration modules, 11,070 lines, max 1,500 lines/module; 287 source theorems, 300 non-internal kernel theorems, 1,132 total kernel declarations) and a 23-line zero-declaration thin barrel \id{PutinarDegree.lean} (11,093 total lines), with zero \id{sorry}, zero custom axioms, zero \id{native\_decide}, zero \id{maxHeartbeats} overrides, and zero non-module-system warnings.
+  \item \textbf{Fail-closed multi-tier kernel \& source audit:} \id{scripts/check\_axioms.lean} enforces compile-time definitional locks on all six specifications, Tier~0 standalone \id{.olean} isolation of \id{PutinarDegree.Statement} (7 direct \id{Init}/\id{Std}/\id{Mathlib} imports, 0 own-package transitive imports, 0 user theorems), Tier~1a computability checks on all 19 exported computable definitions under \id{[propext, Classical.choice, Quot.sound]} (0 choice-free discrete \id{Nat}/\id{Bool} definitions in Tier~1b), Tier~2 axiom and safety checks across 69 principal theorems spanning all 11 proof modules, and a Tier~3 source guard rejecting \id{unsafe}, \id{implemented\_by}, \id{extern}, and \id{csimp} across all 13 exported \id{.lean} files. This is paired with \id{scripts/specification\_checks.lean}, sequential \id{lake env leanchecker -v} replay across all 12 declaration modules, and \id{formalization.yaml} (schema \id{v0.4}).
+  \item \textbf{Pure-stdlib exact Python verifier \& exploratory solver disclosure:} The standalone suite \id{verify/verify\_putinar\_degree.py} (\id{verify/test\_verify.py}, 9 pytest checks) uses 100\% Python~3.10+ standard library only (\id{fractions.Fraction}, exact $\Q(\sqrt{2})$, Sturm root counting, and exact $LDL^\top$, $\text{max\_abs\_error} = 0$). Preliminary hypothesis discovery (not shipped as proof evidence) used heuristic \id{clarabel}, \id{mpmath}, \id{numpy}, \id{scipy}, and \id{sympy} diagnostics; no mathematical claim relies on any numerical solver.
+\end{itemize}
+
+\subsection{AI-assistance disclosure and preserved open boundaries}\label{subsec:open}
+
+In the spirit of scientific transparency, proof exploration, exact Python verification coding, Lean~4 formalization, and manuscript drafting were predominantly AI-assisted using Google Antigravity under the author's direction. The human author directed problem selection, soundness constraints, line-by-line auditing of \id{PutinarDegree/Statement.lean} against the rendered PDF of~\cite{baldi2026}, prior-art attribution (explicitly separating~\cite{henrion2026,marshall2006,blomenhofer2026,henrion2025}), and strict preservation of open boundaries.
+
+Four central problems from Baldi and Ko\v{c}vara~\cite{baldi2026} remain \textbf{open} and are not claimed:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Conjecture~1 (\id{conj:qualitative}):} Establishing a general qualitative or quantitative uniform Putinar degree bound $\Phi_{\mathbf{g}}(d, M, N, \rho^{-1}, \gamma^{-1}, \kappa)$ in arbitrary dimension $n$.
+  \item \textbf{Matching lower bounds for $(P_{10}), (P_{11}), (P_{13})$ and tightening $(P_{12})$:} Proving matching $\Omega(\varepsilon^{-1})$ lower bounds for Motzkin and Robinson, $\Omega(\varepsilon^{-1/2})$ for $(P_{13})$, and tightening $(P_{12})$ from our $\Omega(\varepsilon^{-1/2}) = \Omega(\kBHC^{1/6})$ to the conjectured $\Theta(\varepsilon^{-1}) = \Theta(\kBHC^{1/3})$ ($a = 1/3$).
+  \item \textbf{All-$\omega$ closed forms of $(P_5)$ Eq.~(9), $(P_6)$ Eq.~(10), and general Conjecture~2 lower bound:} Proving Eq.~(9) for all $\omega \ge 3$, proving Eq.~(10) for all odd $\omega$ and even $\omega \ge 8$ (including the $\omega = 6 \to 8$ transition), and proving $\Omega(\varepsilon^{-1/4})$ for general transverse intersections.
+  \item \textbf{Problem~9 (Eq.~(11)):} Proving geometric convergence on the singleton feasible set and the exact asymptotic convergence factor $r_\infty = (3 + 2\sqrt{2})/1600$.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{baldi2026}
+L.~Baldi and M.~Ko\v{c}vara,
+\emph{Conjectures in Real Algebra and Polynomial Optimization through High Precision Semidefinite Programming},
+preprint, \texttt{arXiv:2612.07255v1} [math.OC], December 2026.
+DOI: \href{https://doi.org/10.48550/arXiv.2612.07255}{10.48550/arXiv.2612.07255}.
+
+\bibitem{baldi2023}
+L.~Baldi and B.~Mourrain,
+\emph{On the effective Putinar's Positivstellensatz and moment approximation},
+Mathematical Programming \textbf{200} (2023), 71--103.
+DOI: \href{https://doi.org/10.1007/s10107-022-01877-6}{10.1007/s10107-022-01877-6}.
+
+\bibitem{baldi2024}
+L.~Baldi and L.~Slot,
+\emph{Degree bounds for Putinar's Positivstellensatz on the hypercube},
+SIAM Journal on Applied Algebra and Geometry \textbf{8} (2024), no.~1, 1--25.
+DOI: \href{https://doi.org/10.1137/23M1555430}{10.1137/23M1555430}.
+
+\bibitem{blekherman2012}
+G.~Blekherman, P.~A.~Parrilo, and R.~R.~Thomas (eds.),
+\emph{Semidefinite Optimization and Convex Algebraic Geometry},
+MOS--SIAM Series on Optimization, Vol.~13, SIAM, Philadelphia, 2012.
+DOI: \href{https://doi.org/10.1137/1.9781611972290}{10.1137/1.9781611972290}.
+
+\bibitem{blomenhofer2026}
+A.~Taveira Blomenhofer, S.~Gribling, D.~Henrion, M.~Korda, P.~Kumar, V.~Magron, L.~Slot, L.~F.~Vargas, and J.~Vera,
+\emph{Optimal degree bounds for sum-of-squares representations},
+preprint, \texttt{arXiv:2610.24638}, October 2026.
+DOI: \href{https://doi.org/10.48550/arXiv.2610.24638}{10.48550/arXiv.2610.24638}.
+
+\bibitem{deklerk2019}
+E.~de~Klerk and M.~Laurent,
+\emph{A survey of semidefinite programming approaches to the generalized problem of moments and their error analysis},
+in \emph{World Women in Mathematics 2018}, Association for Women in Mathematics Series, Vol.~20, Springer, Cham, 2019, pp.~17--56.
+DOI: \href{https://doi.org/10.1007/978-3-030-21170-7_1}{10.1007/978-3-030-21170-7\_1}.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE~28}, Lecture Notes in Computer Science, Vol.~12699, Springer, Cham, 2021, pp.~625--635.
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{henrion2026}
+D.~Henrion,
+\emph{Solving Stengle's example in rational arithmetic: exact values of the moment--SOS relaxations},
+Open Journal of Mathematical Optimization \textbf{7} (2026), Article no.~5, 1--18 (\texttt{arXiv:2512.19141}).
+DOI: \href{https://doi.org/10.5802/ojmo.53}{10.5802/ojmo.53}.
+
+\bibitem{henrion2025}
+D.~Henrion, A.~Le~Franc, and V.~Magron,
+\emph{Slow convergence of the moment--SOS hierarchy for an elementary polynomial optimization problem},
+SIAM Journal on Applied Algebra and Geometry \textbf{9} (2025), no.~1, 261--278.
+DOI: \href{https://doi.org/10.1137/24M1645942}{10.1137/24M1645942}.
+
+\bibitem{hilbert1888}
+D.~Hilbert,
+\emph{Ueber die Darstellung definiter Formen als Summen von Formenquadraten},
+Mathematische Annalen \textbf{32} (1888), 342--350.
+DOI: \href{https://doi.org/10.1007/BF01443605}{10.1007/BF01443605}.
+
+\bibitem{lasserre2001}
+J.~B.~Lasserre,
+\emph{Global optimization with polynomials and the problem of moments},
+SIAM Journal on Optimization \textbf{11} (2001), no.~3, 796--817.
+DOI: \href{https://doi.org/10.1137/S1052623400366802}{10.1137/S1052623400366802}.
+
+\bibitem{lasserre2015}
+J.~B.~Lasserre,
+\emph{An Introduction to Polynomial and Semi-Algebraic Optimization},
+Cambridge Texts in Applied Mathematics, Vol.~52, Cambridge University Press, 2015.
+DOI: \href{https://doi.org/10.1017/CBO9781107447226}{10.1017/CBO9781107447226}.
+
+\bibitem{laurent2009}
+M.~Laurent,
+\emph{Sums of squares, moment matrices and optimization over polynomials},
+in \emph{Emerging Applications of Algebraic Geometry}, IMA Volumes in Mathematics and its Applications, Vol.~149, Springer, New York, 2009, pp.~157--270.
+DOI: \href{https://doi.org/10.1007/978-0-387-09686-5_7}{10.1007/978-0-387-09686-5\_7}.
+
+\bibitem{laurent2022}
+M.~Laurent and L.~Slot,
+\emph{Improved convergence analysis of Lasserre's measure-based upper bounds for polynomial minimization on compact sets},
+Mathematical Programming \textbf{193} (2022), 831--871.
+DOI: \href{https://doi.org/10.1007/s10107-020-01468-3}{10.1007/s10107-020-01468-3}.
+
+\bibitem{lukacs1918}
+F.~Luk\'acs,
+\emph{Versch\"arfung des ersten Mittelwertsatzes der Integralrechnung f\"ur rationale Polynome},
+Mathematische Zeitschrift \textbf{2} (1918), 295--305.
+
+\bibitem{magron2021}
+V.~Magron and M.~Safey~El~Din,
+\emph{On exact Reznick, Hilbert--Artin and Putinar's representations},
+Journal of Symbolic Computation \textbf{107} (2021), 221--250.
+DOI: \href{https://doi.org/10.1016/j.jsc.2021.03.005}{10.1016/j.jsc.2021.03.005}.
+
+\bibitem{marshall2006}
+M.~Marshall,
+\emph{Representations of non-negative polynomials having finitely many zeros},
+Annales de la Facult\'e des sciences de Toulouse : Math\'ematiques (S\'er.~6) \textbf{15} (2006), no.~3, 599--609.
+DOI: \href{https://doi.org/10.5802/afst.1131}{10.5802/afst.1131}.
+
+\bibitem{marshall2008}
+M.~Marshall,
+\emph{Positive Polynomials and Sums of Squares},
+Mathematical Surveys and Monographs, Vol.~146, American Mathematical Society, Providence, RI, 2008.
+DOI: \href{https://doi.org/10.1090/surv/146}{10.1090/surv/146}.
+
+\bibitem{mathlib2020}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP~2020)}, ACM, New York, 2020, pp.~367--381.
+DOI: \href{https://doi.org/10.1145/3372885.3373824}{10.1145/3372885.3373824}.
+
+\bibitem{motzkin1967}
+T.~S.~Motzkin,
+\emph{The arithmetic--geometric inequality},
+in \emph{Inequalities (Proc.\ Sympos.\ Wright-Patterson Air Force Base, Ohio, 1965)}, O.~Shisha (ed.), Academic Press, New York, 1967, pp.~205--224.
+
+\bibitem{nakata2010}
+M.~Nakata,
+\emph{A numerical evaluation of highly accurate multiple-precision arithmetic version of semidefinite programming solver: SDPA-GMP, -QD and -DD},
+in \emph{2010 IEEE International Symposium on Computer-Aided Control System Design}, IEEE, 2010, pp.~29--34.
+DOI: \href{https://doi.org/10.1109/CACSD.2010.5612693}{10.1109/CACSD.2010.5612693}.
+
+\bibitem{netzer2009}
+T.~Netzer,
+\emph{Stability of quadratic modules},
+Manuscripta Mathematica \textbf{129} (2009), no.~2, 251--271.
+DOI: \href{https://doi.org/10.1007/s00229-009-0263-0}{10.1007/s00229-009-0263-0}.
+
+\bibitem{nie2014}
+J.~Nie,
+\emph{Optimality conditions and finite convergence of Lasserre's hierarchy},
+Mathematical Programming \textbf{146} (2014), no.~1--2, 97--121.
+DOI: \href{https://doi.org/10.1007/s10107-013-0680-x}{10.1007/s10107-013-0680-x}.
+
+\bibitem{nie2007}
+J.~Nie and M.~Schweighofer,
+\emph{On the complexity of Putinar's Positivstellensatz},
+Journal of Complexity \textbf{23} (2007), no.~1, 135--150.
+DOI: \href{https://doi.org/10.1016/j.jco.2006.07.002}{10.1016/j.jco.2006.07.002}.
+
+\bibitem{parrilo2003}
+P.~A.~Parrilo,
+\emph{Semidefinite programming relaxations for semialgebraic problems},
+Mathematical Programming \textbf{96} (2003), no.~2, 293--320.
+DOI: \href{https://doi.org/10.1007/s10107-003-0387-5}{10.1007/s10107-003-0387-5}.
+
+\bibitem{peyrl2008}
+H.~Peyrl and P.~A.~Parrilo,
+\emph{Computing sum of squares decompositions with rational coefficients},
+Theoretical Computer Science \textbf{409} (2008), no.~2, 269--281.
+DOI: \href{https://doi.org/10.1016/j.tcs.2008.09.025}{10.1016/j.tcs.2008.09.025}.
+
+\bibitem{powers2021}
+V.~Powers,
+\emph{Certificates of Positivity for Real Polynomials: Theory, Practice, and Applications},
+Developments in Mathematics, Vol.~69, Springer, Cham, 2021.
+DOI: \href{https://doi.org/10.1007/978-3-030-85547-5}{10.1007/978-3-030-85547-5}.
+
+\bibitem{powers2001}
+V.~Powers and B.~Reznick,
+\emph{A new bound for P\'olya's theorem with applications to polynomials positive on polyhedra},
+Journal of Pure and Applied Algebra \textbf{164} (2001), no.~1--2, 221--229.
+DOI: \href{https://doi.org/10.1016/S0022-4049(00)00155-9}{10.1016/S0022-4049(00)00155-9}.
+
+\bibitem{putinar1993}
+M.~Putinar,
+\emph{Positive polynomials on compact semi-algebraic sets},
+Indiana University Mathematics Journal \textbf{42} (1993), no.~3, 969--984.
+DOI: \href{https://doi.org/10.1512/iumj.1993.42.42045}{10.1512/iumj.1993.42.42045}.
+
+\bibitem{reznick2000}
+B.~Reznick,
+\emph{Some concrete aspects of Hilbert's 17th Problem},
+in \emph{Real Algebraic Geometry and Ordered Structures}, Contemporary Mathematics, Vol.~253, American Mathematical Society, Providence, RI, 2000, pp.~251--272.
+DOI: \href{https://doi.org/10.1090/conm/253/03936}{10.1090/conm/253/03936}.
+
+\bibitem{rivlin1990}
+T.~J.~Rivlin,
+\emph{Chebyshev Polynomials: From Approximation Theory to Algebra and Number Theory},
+2nd ed., Wiley-Interscience, New York, 1990.
+
+\bibitem{robinson1973}
+R.~M.~Robinson,
+\emph{Some definite polynomials which are not sums of squares of real polynomials},
+in \emph{Selected Questions of Algebra and Logic (Collection Dedicated to the Memory of A.~I.~Mal'cev)}, Izdat.\ ``Nauka'' Sibirsk.\ Otdel., Novosibirsk, 1973, pp.~264--282.
+
+\bibitem{scheiderer2005}
+C.~Scheiderer,
+\emph{Distinguished representations of non-negative polynomials},
+Journal of Algebra \textbf{289} (2005), no.~2, 558--573.
+DOI: \href{https://doi.org/10.1016/j.jalgebra.2005.01.043}{10.1016/j.jalgebra.2005.01.043}.
+
+\bibitem{scheiderer2024}
+C.~Scheiderer,
+\emph{A Course in Real Algebraic Geometry: Positivity and Sums of Squares},
+Graduate Texts in Mathematics, Vol.~303, Springer, Cham, 2024.
+DOI: \href{https://doi.org/10.1007/978-3-031-69213-0}{10.1007/978-3-031-69213-0}.
+
+\bibitem{schmudgen1991}
+K.~Schm\"udgen,
+\emph{The $K$-moment problem for compact semi-algebraic sets},
+Mathematische Annalen \textbf{289} (1991), no.~2, 203--206.
+DOI: \href{https://doi.org/10.1007/BF01446568}{10.1007/BF01446568}.
+
+\bibitem{schweighofer2004}
+M.~Schweighofer,
+\emph{On the complexity of Schm\"udgen's Positivstellensatz},
+Journal of Complexity \textbf{20} (2004), no.~4, 529--543.
+DOI: \href{https://doi.org/10.1016/j.jco.2003.12.001}{10.1016/j.jco.2003.12.001}.
+
+\bibitem{slot2022}
+L.~Slot,
+\emph{Sum-of-squares hierarchies for polynomial optimization and the Christoffel--Darboux kernel},
+SIAM Journal on Optimization \textbf{32} (2022), no.~4, 2612--2635.
+DOI: \href{https://doi.org/10.1137/21M1458338}{10.1137/21M1458338}.
+
+\bibitem{stengle1974}
+G.~Stengle,
+\emph{A Nullstellensatz and a Positivstellensatz in semialgebraic geometry},
+Mathematische Annalen \textbf{207} (1974), no.~2, 87--97.
+DOI: \href{https://doi.org/10.1007/BF01362149}{10.1007/BF01362149}.
+
+\bibitem{stengle1996}
+G.~Stengle,
+\emph{Complexity estimates for the Schm\"udgen Positivstellensatz},
+Journal of Complexity \textbf{12} (1996), no.~2, 167--174.
+DOI: \href{https://doi.org/10.1006/jcom.1996.0011}{10.1006/jcom.1996.0011}.
+
+\end{thebibliography}
+
+\end{document}

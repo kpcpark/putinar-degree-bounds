@@ -1,0 +1,228 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, proof-free specification, exact Python verifier, or manuscript, please cite it using these metadata."
+type: software
+title: "Quantitative Degree Bounds and Exact Moment-SOS Relaxations in Putinar's Positivstellensatz"
+version: "1.0.0"
+date-released: "2026-12-10"
+authors:
+  - family-names: "Lee"
+    given-names: "Yoon-Jong"
+    affiliation: "Independent Researcher"
+    email: "kpclee22@gmail.com"
+    orcid: "https://orcid.org/0009-0003-8085-8815"
+license: MIT
+repository-code: "https://github.com/kpcpark/putinar-degree-bounds"
+url: "https://github.com/kpcpark/putinar-degree-bounds"
+keywords:
+  - Putinar Positivstellensatz
+  - sum of squares
+  - moment-SOS hierarchy
+  - Lasserre hierarchy
+  - polynomial optimization
+  - boundary Hessian conditions
+  - Chebyshev polynomials
+  - Lukacs theorem
+  - real algebraic geometry
+  - formal verification
+  - Lean 4
+  - Mathlib4
+references:
+  - type: article
+    title: "Conjectures in Real Algebra and Polynomial Optimization through High Precision Semidefinite Programming"
+    authors:
+      - family-names: "Baldi"
+        given-names: "Lorenzo"
+      - family-names: "Kočvara"
+        given-names: "Michal"
+    year: 2026
+    doi: "10.48550/arXiv.2612.07255"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.07255v1"
+    url: "https://arxiv.org/abs/2612.07255"
+  - type: article
+    title: "Positive polynomials on compact semi-algebraic sets"
+    authors:
+      - family-names: "Putinar"
+        given-names: "Mihai"
+    journal: "Indiana University Mathematics Journal"
+    volume: 42
+    issue: 3
+    start: 969
+    end: 984
+    year: 1993
+    doi: "10.1512/iumj.1993.42.42045"
+  - type: article
+    title: "The K-moment problem for compact semi-algebraic sets"
+    authors:
+      - family-names: "Schmüdgen"
+        given-names: "Konrad"
+    journal: "Mathematische Annalen"
+    volume: 289
+    issue: 2
+    start: 203
+    end: 206
+    year: 1991
+    doi: "10.1007/BF01446568"
+  - type: article
+    title: "Global optimization with polynomials and the problem of moments"
+    authors:
+      - family-names: "Lasserre"
+        given-names: "Jean B."
+    journal: "SIAM Journal on Optimization"
+    volume: 11
+    issue: 3
+    start: 796
+    end: 817
+    year: 2001
+    doi: "10.1137/S1052623400366802"
+  - type: article
+    title: "Semidefinite programming relaxations for semialgebraic problems"
+    authors:
+      - family-names: "Parrilo"
+        given-names: "Pablo A."
+    journal: "Mathematical Programming"
+    volume: 96
+    issue: 2
+    start: 293
+    end: 320
+    year: 2003
+    doi: "10.1007/s10107-003-0387-5"
+  - type: article
+    title: "Representations of non-negative polynomials having finitely many zeros"
+    authors:
+      - family-names: "Marshall"
+        given-names: "Murray"
+    journal: "Annales de la Faculté des sciences de Toulouse : Mathématiques"
+    volume: 15
+    issue: 3
+    start: 599
+    end: 609
+    year: 2006
+    doi: "10.5802/afst.1131"
+  - type: article
+    title: "Optimality conditions and finite convergence of Lasserre's hierarchy"
+    authors:
+      - family-names: "Nie"
+        given-names: "Jiawang"
+    journal: "Mathematical Programming"
+    volume: 146
+    issue: "1-2"
+    start: 97
+    end: 121
+    year: 2014
+    doi: "10.1007/s10107-013-0680-x"
+  - type: article
+    title: "On the effective Putinar's Positivstellensatz and moment approximation"
+    authors:
+      - family-names: "Baldi"
+        given-names: "Lorenzo"
+      - family-names: "Mourrain"
+        given-names: "Bernard"
+    journal: "Mathematical Programming"
+    volume: 200
+    start: 71
+    end: 103
+    year: 2023
+    doi: "10.1007/s10107-022-01877-6"
+  - type: article
+    title: "Degree bounds for Putinar's Positivstellensatz on the hypercube"
+    authors:
+      - family-names: "Baldi"
+        given-names: "Lorenzo"
+      - family-names: "Slot"
+        given-names: "Lucas"
+    journal: "SIAM Journal on Applied Algebra and Geometry"
+    volume: 8
+    issue: 1
+    start: 1
+    end: 25
+    year: 2024
+    doi: "10.1137/23M1555430"
+  - type: article
+    title: "Optimal degree bounds for sum-of-squares representations"
+    authors:
+      - family-names: "Blomenhofer"
+        given-names: "Alexander Taveira"
+      - family-names: "Gribling"
+        given-names: "Sander"
+      - family-names: "Henrion"
+        given-names: "Didier"
+      - family-names: "Korda"
+        given-names: "Milan"
+      - family-names: "Kumar"
+        given-names: "Poornendu"
+      - family-names: "Magron"
+        given-names: "Victor"
+      - family-names: "Slot"
+        given-names: "Lucas"
+      - family-names: "Vargas"
+        given-names: "Luis Felipe"
+      - family-names: "Vera"
+        given-names: "Juan"
+    year: 2026
+    doi: "10.48550/arXiv.2610.24638"
+    identifiers:
+      - type: other
+        value: "arXiv:2610.24638"
+  - type: article
+    title: "Solving Stengle's Example in Rational Arithmetic: Exact Values of the Moment-SOS Relaxations"
+    authors:
+      - family-names: "Henrion"
+        given-names: "Didier"
+    journal: "Open Journal of Mathematical Optimization"
+    volume: 7
+    year: 2026
+    doi: "10.5802/ojmo.53"
+    identifiers:
+      - type: other
+        value: "arXiv:2512.19141"
+  - type: article
+    title: "Slow convergence of the moment-SOS hierarchy for an elementary polynomial optimization problem"
+    authors:
+      - family-names: "Henrion"
+        given-names: "Didier"
+      - family-names: "Le Franc"
+        given-names: "Adrien"
+      - family-names: "Magron"
+        given-names: "Victor"
+    journal: "SIAM Journal on Applied Algebra and Geometry"
+    volume: 9
+    issue: 1
+    start: 261
+    end: 278
+    year: 2025
+    doi: "10.1137/24M1645942"
+  - type: article
+    title: "Stability of quadratic modules"
+    authors:
+      - family-names: "Netzer"
+        given-names: "Tim"
+    journal: "Manuscripta Mathematica"
+    volume: 129
+    issue: 2
+    start: 251
+    end: 271
+    year: 2009
+    doi: "10.1007/s00229-009-0263-0"
+  - type: conference-paper
+    title: "The Lean 4 Theorem Prover and Programming Language"
+    authors:
+      - family-names: "de Moura"
+        given-names: "Leonardo"
+      - family-names: "Ullrich"
+        given-names: "Sebastian"
+    collection-title: "Automated Deduction - CADE 28"
+    start: 625
+    end: 635
+    year: 2021
+    doi: "10.1007/978-3-030-79876-5_37"
+  - type: conference-paper
+    title: "The Lean Mathematical Library"
+    authors:
+      - name: "The mathlib Community"
+    collection-title: "Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)"
+    start: 367
+    end: 381
+    year: 2020
+    doi: "10.1145/3372885.3373824"
