@@ -1,5 +1,7 @@
-import Lean
-import PutinarDegree
+module
+
+public import Lean
+public import PutinarDegree
 
 /-!
 Fail-closed `.olean` isolation, dual-tier axiom/computability, compiler-override, and
@@ -55,6 +57,8 @@ example : PutinarDegree.NonVacuitySpec :=
   PutinarDegree.nonVacuity
 
 end StatementLocks
+
+meta section
 
 namespace AuditHelpers
 
@@ -513,3 +517,5 @@ open Lean Elab Command in
   if !violations.isEmpty then
     throwError m!"FAIL-CLOSED AUDIT FAILED:\n{String.intercalate "\n" violations.toList}"
   IO.println s!"AXIOM_AUDIT_PASS: Tier 0 (Statement.olean isolated: {stmtDirectCount} Init/Std/Mathlib direct imports, 0 own-pkg transitive, 0 user thms, {stmtIntThmCount} compiler-aux thms, {stmtNonIntCount}/{stmtTotalCount} decls), Tier 1a ({tier1aTargets.length} computable defs, std axioms), Tier 1b ({tier1bTargets.length} choice-free discrete defs), Tier 2 ({tier2Targets.length} principal theorems across 11 proof modules), Tier 3 ({leanFiles.size} exported .lean files clean)."
+
+end

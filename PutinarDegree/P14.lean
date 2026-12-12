@@ -1,6 +1,8 @@
-import PutinarDegree.Chebyshev
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import PutinarDegree.Chebyshev
+public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Putinar Degree Bounds — Module 5: Complete Two-Sided Resolution of Conjecture 3 for Problem 14
@@ -21,6 +23,8 @@ resolving Conjecture 3 for the LICQ-degenerating Problem 14 on all `ε ∈ (0, 1
      `κ_BHC ∈ [√2 / (3ε²), 2 / (3ε²)]`, `sosdeg = Θ(κ_BHC^{1/4})`, `mainTheorem2_proved`,
      and `nv3_p14_proved`.
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -975,3 +979,5 @@ theorem nv3_p14_proved :
 end P14BHCAndMain2
 
 end PutinarDegree
+
+end

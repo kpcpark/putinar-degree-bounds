@@ -1,15 +1,17 @@
-import PutinarDegree.Statement
-import PutinarDegree.Base
-import PutinarDegree.Lukacs
-import PutinarDegree.Chebyshev
-import PutinarDegree.P1P2
-import PutinarDegree.P14
-import PutinarDegree.MotzkinRobinsonUpper
-import PutinarDegree.MotzkinRobinson
-import PutinarDegree.P13
-import PutinarDegree.P12AndTransverse
-import PutinarDegree.TransverseDual
-import PutinarDegree.Master
+module
+
+public import PutinarDegree.Statement
+public import PutinarDegree.Base
+public import PutinarDegree.Lukacs
+public import PutinarDegree.Chebyshev
+public import PutinarDegree.P1P2
+public import PutinarDegree.P14
+public import PutinarDegree.MotzkinRobinsonUpper
+public import PutinarDegree.MotzkinRobinson
+public import PutinarDegree.P13
+public import PutinarDegree.P12AndTransverse
+public import PutinarDegree.TransverseDual
+public import PutinarDegree.Master
 
 /-!
 # PutinarDegree

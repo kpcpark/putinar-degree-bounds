@@ -1,5 +1,7 @@
-import PutinarDegree.Base
-import Mathlib.Analysis.Complex.Polynomial.Basic
+module
+
+public import PutinarDegree.Base
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Putinar Degree Bounds — Module 2: Univariate SOS & Lukács Representations on `[a, b]`
@@ -16,6 +18,8 @@ Provides:
    - `[0, 1]` into `Q_{4N + 2k}(1 - x² - y²)` with `r = x² + y²` (serving Motzkin & Robinson);
    - `[0, √2]` into `Q_{2N + 2}(x, y, 1 - x² - y²)` via `√2 - (x + y)` (serving Problem 13).
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -939,3 +943,5 @@ theorem lukacs_Icc_zero_sqrt2_inTruncQM_quarterDisk {p : ℝ[X]} {N : ℕ}
 end BivariateLifts
 
 end PutinarDegree
+
+end

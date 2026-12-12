@@ -1,8 +1,10 @@
-import PutinarDegree.Statement
-import Mathlib.Algebra.CharZero.Infinite
-import Mathlib.Algebra.MvPolynomial.Funext
-import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
-import Mathlib.RingTheory.MvPolynomial.Homogeneous
+module
+
+public import PutinarDegree.Statement
+public import Mathlib.Algebra.CharZero.Infinite
+public import Mathlib.Algebra.MvPolynomial.Funext
+public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
 /-!
 # Putinar Degree Bounds — Module 1: Cone Algebra, Degree Theory, Weak Duality & Lifts
@@ -17,6 +19,8 @@ Foundational algebra for `MvPolynomial (Fin 2) ℝ`:
    substitution lifts, and first-principles BHC helper lemmas (`polyL1Norm`, `bhcCond` scale
    invariance, `EReal` `sInf`/`sSup` characterizations).
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -1005,3 +1009,5 @@ theorem sInf_ereal_eq_coe {S : Set EReal} {b : ℝ}
 end BHCHelpers
 
 end PutinarDegree
+
+end

@@ -1,4 +1,6 @@
-import PutinarDegree.Chebyshev
+module
+
+public import PutinarDegree.Chebyshev
 
 /-!
 # Putinar Degree Bounds — Module 9: Problem 12 Lower Bound & Transverse Intersections `P5`/`P6`
@@ -20,6 +22,8 @@ Part 4B(ii) (`P5` at `ω = 2`) toward **Main Theorem 4** (`MainTheorem4Spec`) fo
      `p5Eq9Val 2 = -(5 √2 - 7) / 2` (with `P6` `ω = 3` pullback and `ω = 4` separation
      carried in the companion leaf module `PutinarDegree/TransverseDual.lean`).
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -1251,3 +1255,5 @@ theorem p5_omega2_exact :
 end BaseOrderQSqrt2
 
 end PutinarDegree
+
+end

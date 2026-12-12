@@ -1,8 +1,10 @@
-import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Algebra.MvPolynomial.Degrees
-import Mathlib.Algebra.MvPolynomial.PDeriv
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.EReal.Basic
+module
+
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Algebra.MvPolynomial.Degrees
+public import Mathlib.Algebra.MvPolynomial.PDeriv
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.EReal.Basic
 
 /-!
 # Quantitative Degree Bounds and Exact Moment-SOS Relaxations in Putinar's Positivstellensatz
@@ -83,6 +85,8 @@ is proved verbatim in `PutinarDegree/Master.lean`.
 - Problem 9 (`Eq. (11)`) geometric convergence factor `r_∞ = (3 + 2 √2) / 1600`.
 - Prior work separated: Stengle `(P3)` (proved in Henrion 2026, `arXiv:2512.19141`) is excluded.
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -507,3 +511,5 @@ def PutinarDegreeHeadlineSpec : Prop :=
   NonVacuitySpec
 
 end PutinarDegree
+
+end

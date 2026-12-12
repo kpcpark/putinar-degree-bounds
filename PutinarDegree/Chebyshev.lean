@@ -1,12 +1,14 @@
-import PutinarDegree.Lukacs
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+module
+
+public import PutinarDegree.Lukacs
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 /-!
 # Putinar Degree Bounds — Module 3: Chebyshev Extremal Growth & Analytic Trigonometry
@@ -25,6 +27,8 @@ Provides the unified analytic toolkit shared across Problems `P1`/`P2`, `P10a-c`
    giving the unified `k = 1` worst-case reduction for Motzkin & Robinson (`[M1](a)`),
    and `StrictMono Real.tanh` for the negative root `r₀` in `P1`/`P2` (`[m1]`).
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -650,3 +654,5 @@ theorem tanh_strictMono : StrictMono Real.tanh := by
 end AnalyticTrig
 
 end PutinarDegree
+
+end

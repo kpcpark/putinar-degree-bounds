@@ -1,4 +1,6 @@
-import PutinarDegree.P12AndTransverse
+module
+
+public import PutinarDegree.P12AndTransverse
 
 /-!
 # Putinar Degree Bounds — Module 10: Transverse `P6` Duals (`ω = 3, 4`), Main Theorem 4 & `NV5`
@@ -16,6 +18,8 @@ every module well below `1,400L`):
      `L64Dual 1 = 1`, `L64Dual fP6 = -210177 / 142281685 < p6Eq10EvenVal 4`, and assembling
      `mainTheorem4_proved : MainTheorem4Spec` and `nv5_transverse_proved`.
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -35,7 +39,7 @@ private noncomputable def subHalf : Poly2 →ₐ[ℝ] Poly2 :=
 
 /-- Even-parity linear projection `x^{2a} y^{2b} ↦ ((1+x)/2)^a ((1+y)/2)^b` (`a + b ≤ 3`,
     killing odd-parity monomials). -/
-private noncomputable def evenHalfMap : Poly2 →ₗ[ℝ] Poly2 :=
+noncomputable def evenHalfMap : Poly2 →ₗ[ℝ] Poly2 :=
   ∑ a ∈ Finset.range 4, ∑ b ∈ Finset.range (4 - a),
     (MvPolynomial.lcoeff ℝ (mon2 (2 * a) (2 * b))).smulRight
       ((MvPolynomial.C (1 / 2 : ℝ) * (1 + X₀)) ^ a * (MvPolynomial.C (1 / 2 : ℝ) * (1 + X₁)) ^ b)
@@ -1054,3 +1058,5 @@ theorem nv5_transverse_proved :
 end P6Omega4RationalDual
 
 end PutinarDegree
+
+end

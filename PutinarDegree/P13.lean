@@ -1,4 +1,6 @@
-import PutinarDegree.Chebyshev
+module
+
+public import PutinarDegree.Chebyshev
 
 /-!
 # Putinar Degree Bounds — Module 8: Zero-Logarithm SC Bound for Problem 13
@@ -19,6 +21,8 @@ Proves **Main Theorem 3B** (`MainTheorem3BSpec`) and the Problem 13 non-vacuity 
      `bhcMargin = ε / (3 + 2ε)`, `bhcCond = (3 + 2ε) / ε`, `mainTheorem3B_proved`, and
      `nv4_p13_proved`.
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -814,3 +818,5 @@ theorem nv4_p13_proved :
 end P13BHCAndMain3B
 
 end PutinarDegree
+
+end

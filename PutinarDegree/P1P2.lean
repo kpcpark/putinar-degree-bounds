@@ -1,6 +1,8 @@
-import PutinarDegree.Chebyshev
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Topology.Order.IntermediateValue
+module
+
+public import PutinarDegree.Chebyshev
+public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Putinar Degree Bounds — Module 4: Exact Resolution of Problems 1 & 2 (`Eq. (7)`)
@@ -26,6 +28,8 @@ $$f_{\mathrm{sos},\omega}^{(P1)} = f_{\mathrm{mom},\omega}^{(P1)}
    verify `DualCone (2*ω)` via the rank-1 shift `q̃ = q - (q(r_0)/Q_ω(r_0)) Q_ω`, and assemble
    `mainTheorem1_proved : MainTheorem1Spec`.
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -1498,3 +1502,5 @@ theorem nv2_p1_p2_proved :
 end DualMeasureAndMain1
 
 end PutinarDegree
+
+end

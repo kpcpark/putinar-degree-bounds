@@ -1,5 +1,7 @@
-import PutinarDegree.MotzkinRobinsonUpper
-import Mathlib.Topology.Compactness.Compact
+module
+
+public import PutinarDegree.MotzkinRobinsonUpper
+public import Mathlib.Topology.Compactness.Compact
 
 /-!
 # Putinar Degree Bounds — Module 7: Exact BHC, Unboundedness & Main Theorem 3A Assembly
@@ -19,6 +21,8 @@ and all six `O(ε⁻¹) = O(κ_BHC^{1/4})` upper bounds) and proves **Main Theor
      contradicts `¬ IsSOS motzkinPoly` and `¬ IsSOS robinsonPoly`, and assembles
      `mainTheorem3A_proved` and `nv4_motzkin_robinson_proved`.
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -1464,3 +1468,5 @@ theorem nv4_motzkin_robinson_proved :
 end MotzkinRobinsonUnbounded
 
 end PutinarDegree
+
+end

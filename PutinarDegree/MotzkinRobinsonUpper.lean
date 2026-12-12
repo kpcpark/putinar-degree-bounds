@@ -1,5 +1,7 @@
-import PutinarDegree.Chebyshev
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import PutinarDegree.Chebyshev
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Putinar Degree Bounds — Module 6: Unified `k = 1` SOS & Six-Family Upper Bounds
@@ -10,6 +12,8 @@ universal disk-to-square scaling lift, and all six `O(ε⁻¹) = O(κ_BHC^{1/4})
 `P10(a)-(c)` (Motzkin) and `P11(a)-(c)` (Robinson) on `arXiv:2612.07255v1` (Baldi–Kočvara).
 Imported by `PutinarDegree/MotzkinRobinson.lean` to assemble `MainTheorem3ASpec` and `NV4`.
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -808,3 +812,5 @@ theorem motzkin_robinson_six_upper {ε : ℝ} (hε0 : 0 < ε) :
 end MotzkinRobinsonUpper
 
 end PutinarDegree
+
+end

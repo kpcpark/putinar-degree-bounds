@@ -1,10 +1,12 @@
-import PutinarDegree.Statement
-import PutinarDegree.Base
-import PutinarDegree.P1P2
-import PutinarDegree.P14
-import PutinarDegree.MotzkinRobinson
-import PutinarDegree.P13
-import PutinarDegree.TransverseDual
+module
+
+public import PutinarDegree.Statement
+public import PutinarDegree.Base
+public import PutinarDegree.P1P2
+public import PutinarDegree.P14
+public import PutinarDegree.MotzkinRobinson
+public import PutinarDegree.P13
+public import PutinarDegree.TransverseDual
 
 /-!
 # PutinarDegree Master Barrel — Exact Putinar Degree Bounds & Moment-SOS Certifications
@@ -35,6 +37,8 @@ Precision Semidefinite Programming*):
 6. `putinarDegree_headline : PutinarDegreeHeadlineSpec` — Bundled conjunction of all five
    headline specifications verbatim from `PutinarDegree/Statement.lean`.
 -/
+
+@[expose] public section
 
 namespace PutinarDegree
 
@@ -81,3 +85,5 @@ theorem putinarDegree_headline : PutinarDegreeHeadlineSpec :=
   ⟨mainTheorem1, mainTheorem2, mainTheorem3, mainTheorem4, nonVacuity⟩
 
 end PutinarDegree
+
+end

@@ -1,4 +1,6 @@
-import PutinarDegree
+module
+
+public import PutinarDegree
 
 /-!
 # Standalone Specification Sanity & Edge-Case Checks (`scripts/specification_checks.lean`)
@@ -13,6 +15,8 @@ verifying:
    strict even-order `ω = 4` separation.
 3. Direct compile-time locks matching every `: Prop` specification in `PutinarDegree/Statement.lean`.
 -/
+
+public section
 
 namespace PutinarDegree.SpecChecks
 
@@ -105,3 +109,5 @@ example : PutinarDegreeHeadlineSpec := putinarDegree_headline
 end PutinarDegree.SpecChecks
 
 #eval IO.println "SPECIFICATION_CHECKS_PASS"
+
+end
