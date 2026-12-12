@@ -3,24 +3,30 @@ version: "v0.4"
 project:
   name: "Quantitative Degree Bounds and Exact Moment-SOS Relaxations in Putinar's Positivstellensatz"
   description: >-
-    Lean 4.36.0 + Mathlib4 formalization resolving core open conjectures and moment-SOS benchmarks of
+    Lean 4.36.0 + Mathlib4 formalization proving core conjectures and moment-SOS benchmarks posed by
     Lorenzo Baldi and Michal Kočvara (arXiv:2612.07255v1) on quantitative degree bounds in Putinar's
-    Positivstellensatz and exact finite-order moment-SOS relaxations. The 4 purely original universal
-    declarations selected in comparator.json (isolated in Mathlib-only Challenge.lean, 221 lines, 5
-    explicit Mathlib imports) establish two focused result families: (1) exact all-order moment-SOS closed
-    forms for singular minimizers (P1) and (P2) (mainTheorem1): for every integer omega >= 2, zero duality
-    gap and exact value f_{sos,omega} = f_{mom,omega} = -1 / ((2*omega - 3)*(2*omega - 1)) (proving Eq. (7)
-    via trigonometric primal SOS polynomials and a positive Lagrange-orthogonal discrete dual measure;
-    Stengle (P3) proved in Henrion 2026 is excluded); and (2) quantitative first-principles Boundary
-    Hessian Condition (BHC) degree bounds across all three degeneracy regimes: complete two-sided
-    zero-logarithm resolution of Conjecture 3 on LICQ-degenerating Problem 14 (mainTheorem2: matching
-    bounds 1/(3 sqrt(eps)) + 4 <= d <= 4 ceil(2/sqrt(eps)) <= 8/sqrt(eps) + 4 across all even and odd d
-    and exact first-principles kappa_BHC in [sqrt(2)/(3 eps^2), 2/(3 eps^2)], proving exact optimality of
-    a = 1/4 in Conjecture 3); zero-logarithm O(eps^{-1}) = O(kappa_BHC^{1/4}) upper bounds, exact
-    first-principles kappa_BHC, and Gram-compactness unboundedness across all six Motzkin/Robinson SOSC
-    families (P10a-c, P11a-c, both scaled and unnormalized, mainTheorem3A_proved); and zero-logarithm
-    4 max(3, ceil(3/(4 sqrt(eps)))) <= 3/sqrt(eps) + 12 <= 2 sqrt(kappa_BHC) + 12 and exact
-    kappa_BHC = (3 + 2 eps)/eps on SC-degenerating Problem 13 for all eps in (0, 1] (mainTheorem3B_proved).
+    Positivstellensatz and exact finite-order moment-SOS relaxations. The 4 selected universal
+    declarations in comparator.json (isolated in Mathlib-only Challenge.lean, 225 lines, 5 explicit
+    Mathlib imports) were developed and proved in the accompanying work (priority relative to the wider
+    literature outside the cited related works is unknown) and establish two focused result families:
+    (1) exact all-order moment-SOS closed forms for singular minimizers (P1) and (P2) (mainTheorem1): for
+    every integer omega >= 2, zero duality gap and exact value f_{sos,omega} = f_{mom,omega} =
+    -1 / ((2*omega - 3)*(2*omega - 1)) (proving Eq. (7) via trigonometric primal SOS polynomials and a
+    positive Lagrange-orthogonal discrete dual measure; Stengle (P3) proved in Henrion 2026 is excluded);
+    and (2) quantitative first-principles Boundary Hessian Condition (BHC) degree bounds across all three
+    degeneracy regimes: complete two-sided zero-logarithm resolution of Conjecture 3 on LICQ-degenerating
+    Problem 14 (mainTheorem2: two-sided minimum-degree bounds 1/(3 sqrt(eps)) + 4 <= sosdeg <= 4m <=
+    8/sqrt(eps) + 4 and (1/3) kappa_BHC^{1/4} + 4 <= sosdeg <= 4m <= 10 kappa_BHC^{1/4} + 4 with m =
+    ceil(2/sqrt(eps)), paired with the separate universal lower bound forall d, InTruncQM d ->
+    1/(3 sqrt(eps)) + 4 <= d and (1/3) kappa_BHC^{1/4} + 4 <= d across all even and odd valid orders d,
+    exact first-principles margin bhcMargin = sqrt((2 + 9 eps^4 - sqrt(4 + 81 eps^8))/2) <= 1, and exact
+    condition number bhcCond = sqrt((2 + 9 eps^4 + sqrt(4 + 81 eps^8))/(18 eps^4)) in [sqrt(2)/(3 eps^2),
+    2/(3 eps^2)], proving exact optimality of a = 1/4 in Conjecture 3); zero-logarithm O(eps^{-1}) =
+    O(kappa_BHC^{1/4}) upper bounds, exact first-principles kappa_BHC, and Gram-compactness unboundedness
+    across all six Motzkin/Robinson SOSC families (P10a-c, P11a-c, both scaled and unnormalized,
+    mainTheorem3A_proved); and zero-logarithm 4 max(3, ceil(3/(4 sqrt(eps)))) <= 3/sqrt(eps) + 12 <=
+    2 sqrt(kappa_BHC) + 12 and exact kappa_BHC = (3 + 2 eps)/eps on SC-degenerating Problem 13 for all
+    eps in (0, 1] (mainTheorem3B_proved).
     Outside comparator.json, the full 12-module repository (PutinarDegree/Statement.lean and Master.lean)
     additionally contains the Netzer Problem 12 lower bound Omega(kappa_BHC^{1/6}) and kappa_BHC = eps^{-3},
     the all-k >= 2 structural lift (P5 -> P6), exact Q(sqrt(2)) base-order certifications for (P5) omega = 2
@@ -39,33 +45,40 @@ sources:
     type: "original-proof"
     relationship: "other"
     note: >-
-      First presentation and Lean 4.36.0 formalization of the all-omega Eq. (7) proofs for (P1)/(P2),
-      two-sided Conjecture 3 resolution for (P14), and zero-logarithm BHC bounds and unboundedness for
-      (P10a-c)/(P11a-c)/(P13) (companion manuscript paper/Main.tex and archival Zenodo release v1.0.0,
-      Version DOI 10.5281/zenodo.25052677, Concept DOI 10.5281/zenodo.25052676). All 4 compared
-      declarations in comparator.json / Challenge.lean (221 lines, Mathlib-only) are purely original
-      universal theorems presented first here; no prior-work result is included in comparator.json. This
-      palomar branch ports all Lean sources to Lean 4.36.0 module syntax without modifying the archival
-      v1.0.0 release on main.
+      Accompanying manuscript (paper/Main.tex, archived verbatim in immutable Zenodo release v1.0.0,
+      Version DOI 10.5281/zenodo.25052677, Concept DOI 10.5281/zenodo.25052676) and Lean 4.36.0
+      formalization supplying the proofs of the 4 selected universal declarations in comparator.json /
+      Challenge.lean (225 lines, Mathlib-only) for the conjectures and benchmark families posed by
+      Baldi and Kočvara (arXiv:2612.07255v1). Beyond separating the cited related works (Henrion 2026
+      arXiv:2512.19141 proving Stengle Problem 3, Marshall 2006, Nie-Schweighofer 2007, Baldi-Mourrain
+      2023, Henrion-Le Franc-Magron 2025, and Blomenhofer et al. arXiv:2610.24638), no exhaustive search
+      of the wider real-algebra or polynomial-optimization literature was conducted to rule out earlier
+      proofs of the selected results, so global priority relative to the broader literature is not claimed
+      and remains unknown (archival paper/Main.tex is preserved unchanged from v1.0.0, and priority
+      phrasing therein is qualified accordingly). This palomar branch ports all Lean sources to Lean
+      4.36.0 module syntax without modifying the archival v1.0.0 release on main.
     license: "MIT"
   - title: "Conjectures in Real Algebra and Polynomial Optimization through High Precision Semidefinite Programming"
     authors: ["Lorenzo Baldi", "Michal Kočvara"]
     id: "arXiv:2612.07255v1"
     type: "paper"
     location: "Sections 2-5 (Definition 1, Conjecture 3, Problems 1-2 Eq. (7), Problems 10-14, Tables 12-13)"
-    relationship: "background"
+    relationship: "other"
     note: >-
-      Poses the truncated quadratic module Q_d(g), moment-SOS hierarchy f_sos/f_mom, first-principles
-      Boundary Hessian Condition kappa_BHC, Conjecture 3, Eq. (7) for Problems 1-2, and benchmark families
-      Problems 10-14 resolved here. Prior work (Henrion 2026 arXiv:2512.19141 solving Stengle Problem 3,
-      Marshall 2006, Blomenhofer et al. arXiv:2610.24638, Henrion-Le Franc-Magron 2025) is separated and
-      excluded from novelty claims.
+      Direct source of the conjectured Eq. (7) closed-form formula for Problems 1-2, the truncated
+      quadratic module Q_d(g) and moment-SOS hierarchy f_sos/f_mom setting, the first-principles Boundary
+      Hessian Condition (BHC) margin beta_BHC and condition number kappa_BHC (Definition 1), Conjecture 3,
+      and the benchmark families Problems 10-14 formalized here. Baldi and Kočvara pose these conjectures,
+      formulas, benchmarks, and conditioning definitions based on high-precision SDP experiments, while
+      this project supplies the analytical and formal Lean 4 proofs of the four selected declarations.
+      Prior work (Henrion 2026 arXiv:2512.19141 solving Stengle Problem 3, Marshall 2006, Blomenhofer et
+      al. arXiv:2610.24638, Henrion-Le Franc-Magron 2025) is separated and excluded from novelty claims.
     author_endorsement: "not-contacted"
 related_formalizations: []
 status:
   scope: >-
-    Complete sorry-free proof of all 4 purely original compared declarations in comparator.json
-    (Challenge.lean, 221 lines, 5 explicit Mathlib-only imports; Solution.lean re-exporting PutinarDegree
+    Complete sorry-free proof of all 4 selected compared declarations in comparator.json
+    (Challenge.lean, 225 lines, 5 explicit Mathlib-only imports; Solution.lean re-exporting PutinarDegree
     on Lean 4.36.0 + Mathlib4 v4.36.0 rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842, using only standard
     axioms propext, Classical.choice, and Quot.sound). The 4 compared theorems span two focused result
     groups: (1) exact all-omega >= 2 zero-gap moment-SOS relaxation closed forms for (P1) and (P2)
@@ -97,8 +110,11 @@ automation:
     discovery prior to exact symbolic proof and are not shipped as proof evidence.
 fidelity:
   divergences: >-
-    Original analytical resolution of core open conjectures and benchmarks of arXiv:2612.07255v1; all 4
-    compared declarations in comparator.json are purely original universal theorems (companion Problem 12,
+    Analytical and formal proofs developed in the accompanying work for core conjectures, benchmark
+    problems, and the BHC Definition 1 supplied directly by Baldi and Kočvara (arXiv:2612.07255v1); no
+    exhaustive search of the wider real-algebra / polynomial-optimization literature was conducted beyond
+    the cited related works, so global priority is unknown and any priority phrasing in archival
+    paper/Main.tex (preserved verbatim from v1.0.0) is qualified accordingly (companion Problem 12,
     Problems 5-6 base orders and even omega = 4 separation, and NV1-NV5 remain in PutinarDegree/ outside
     comparator.json). Explicit modeling and scope boundaries documented in README.md and REVIEW_GUIDE.md:
     (1) all degree upper bounds are stated directly as InTruncQM B gs f (paired with sosdeg <= B) and all
@@ -133,7 +149,7 @@ alignment:
       lean: "PutinarDegree.mainTheorem2"
       module: "PutinarDegree.Master"
       status: "proved"
-      note: "Declared in PutinarDegree.Master (proved in PutinarDegree.P14). Establishes explicit upper bound InTruncQM (4 * ceil(2/sqrt(eps))) <= 8/sqrt(eps) + 4, universal even-and-odd lower bound d >= 1/(3 sqrt(eps)) + 4 via Chebyshev extremal growth, and exact first-principles kappa_BHC in [sqrt(2)/(3 eps^2), 2/(3 eps^2)] on (0, 1/2]."
+      note: "Declared in PutinarDegree.Master (proved in PutinarDegree.P14). Establishes explicit certificate InTruncQM (4*m) with m = ceil(2/sqrt(eps)) (giving two-sided minimum-degree bounds 1/(3 sqrt(eps)) + 4 <= sosdeg <= 4*m <= 8/sqrt(eps) + 4 and (1/3) kappa_BHC^{1/4} + 4 <= sosdeg <= 4*m <= 10 kappa_BHC^{1/4} + 4), the separate universal even-and-odd lower bound forall d, InTruncQM d -> 1/(3 sqrt(eps)) + 4 <= d and (1/3) kappa_BHC^{1/4} + 4 <= d, exact first-principles margin bhcMargin = sqrt((2 + 9 eps^4 - sqrt(4 + 81 eps^8))/2) <= 1, and exact condition number bhcCond = sqrt((2 + 9 eps^4 + sqrt(4 + 81 eps^8))/(18 eps^4)) in [sqrt(2)/(3 eps^2), 2/(3 eps^2)] on (0, 1/2]."
     - source: "Main Theorem 3A: zero-logarithm O(eps^{-1}) = O(kappa_BHC^{1/4}) upper bounds, exact kappa_BHC, and unboundedness across all 6 Motzkin/Robinson SOSC families (P10a-c, P11a-c)"
       lean: "PutinarDegree.mainTheorem3A_proved"
       module: "PutinarDegree.MotzkinRobinson"

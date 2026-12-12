@@ -9,10 +9,10 @@ public import Mathlib.Data.EReal.Basic
 /-!
 # Palomar Challenge: Quantitative Degree Bounds & Exact Moment-SOS Relaxations in Putinar's Positivstellensatz
 
-Self-contained, Mathlib-only specification of the 4 purely original headline theorems of
+Self-contained, Mathlib-only specification of the 4 selected universal headline theorems developed in
 *Quantitative Degree Bounds and Exact Moment-SOS Relaxations in Putinar's Positivstellensatz*
-(Yoon-Jong Lee, 2026; archival release `doi:10.5281/zenodo.25052677`), resolving core open
-conjectures and moment-SOS benchmarks of Lorenzo Baldi and Michal Kočvara
+(Yoon-Jong Lee, 2026; archival release `doi:10.5281/zenodo.25052677`), proving core conjectures
+and moment-SOS benchmarks posed by Lorenzo Baldi and Michal Kočvara
 (*Conjectures in Real Algebra and Polynomial Optimization through High Precision Semidefinite
 Programming*, `arXiv:2612.07255v1`):
 
@@ -29,12 +29,16 @@ Programming*, `arXiv:2612.07255v1`):
    - `(P13)` SC degeneration: zero-logarithm `O(ε^{-1/2}) = O(κ_BHC^{1/2})` upper bound and exact
      `κ_BHC = (3 + 2ε) / ε` on `(0, 1]`.
 
-Scope note: This `Challenge.lean` isolates 4 purely original universal theorems under 300 lines
-for direct human audit (retaining the 2-line auxiliary def `p6Eq10OddVal` solely to preserve
-Lean 4 `abstractProofs` `_proof_1` syntactic alignment with `Statement.lean` for Palomar Comparator).
-Companion results (`P12` Netzer `Ω(κ_BHC^{1/6})`, `P5 → P6` structural lift, exact `Q(√2)` base
-orders `P5` `ω = 2` / `P6` `ω = 3`, `P6` even `ω = 4` rational separation, and `NV1–NV5`) remain
-in `PutinarDegree/` outside `comparator.json`.
+Scope & priority note: This `Challenge.lean` isolates 4 selected universal theorems developed in
+the accompanying work under 300 lines for direct human audit (retaining the 2-line auxiliary def
+`p6Eq10OddVal` solely to preserve Lean 4 `abstractProofs` `_proof_1` syntactic alignment with
+`Statement.lean` for Palomar Comparator). Baldi–Kočvara (`arXiv:2612.07255v1`) supplies the
+conjectured Eq. (7) formula, benchmark families, and BHC definition while this project supplies
+the proofs; no exhaustive search of the wider real-algebra / polynomial-optimization literature
+beyond the cited anchors was performed, so global priority outside those checked sources is
+unknown. Companion results (`P12` Netzer `Ω(κ_BHC^{1/6})`, `P5 → P6` structural lift, exact
+`Q(√2)` base orders `P5` `ω = 2` / `P6` `ω = 3`, `P6` even `ω = 4` rational separation, and
+`NV1–NV5`) remain in `PutinarDegree/` outside `comparator.json`.
 -/
 
 @[expose] public section
