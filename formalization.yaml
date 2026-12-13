@@ -42,7 +42,7 @@ sources:
   - title: "Quantitative Degree Bounds and Exact Moment-SOS Relaxations in Putinar's Positivstellensatz"
     authors: ["Yoon-Jong Lee"]
     id: "doi:10.5281/zenodo.25052677"
-    type: "original-proof"
+    type: "paper"
     relationship: "other"
     note: >-
       Accompanying manuscript (paper/Main.tex, archived verbatim in immutable Zenodo release v1.0.0,
@@ -63,7 +63,7 @@ sources:
     id: "arXiv:2612.07255v1"
     type: "paper"
     location: "Sections 2-5 (Definition 1, Conjecture 3, Problems 1-2 Eq. (7), Problems 10-14, Tables 12-13)"
-    relationship: "other"
+    relationship: "adapts"
     note: >-
       Direct source of the conjectured Eq. (7) closed-form formula for Problems 1-2, the truncated
       quadratic module Q_d(g) and moment-SOS hierarchy f_sos/f_mom setting, the first-principles Boundary
